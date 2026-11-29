@@ -8,10 +8,10 @@ import { useTheme } from '../context/ThemeContext';
 const Hero = () => {
     const { isDarkMode } = useTheme();
 
-    const handleDownloadCV = () => {
+    const handleDownloadCV = (file) => {
         const link = document.createElement('a');
-        link.href = '/Ritesh_Kumar_Resume.pdf?v=2';
-        link.download = 'Ritesh_Kumar_Resume.pdf';
+        link.href = `/${file}?v=3`;
+        link.download = file;
         link.setAttribute('target', '_blank');
         document.body.appendChild(link);
         link.click();
@@ -131,12 +131,20 @@ const Hero = () => {
                                     View projects <span aria-hidden="true">→</span>
                                 </motion.a>
                                 <motion.button
-                                    onClick={handleDownloadCV}
+                                    onClick={() => handleDownloadCV('Ritesh_Kumar_Resume_ML.pdf')}
                                     className="btn-outline flex items-center justify-center gap-3 tracking-wide"
                                     whileHover={{ y: -3 }}
                                     whileTap={{ scale: 0.97 }}
                                 >
-                                    Download CV
+                                    CV · ML / AI
+                                </motion.button>
+                                <motion.button
+                                    onClick={() => handleDownloadCV('Ritesh_Kumar_Resume_SDE.pdf')}
+                                    className="btn-outline flex items-center justify-center gap-3 tracking-wide"
+                                    whileHover={{ y: -3 }}
+                                    whileTap={{ scale: 0.97 }}
+                                >
+                                    CV · SDE
                                 </motion.button>
                             </div>
                         </motion.div>
@@ -145,7 +153,7 @@ const Hero = () => {
                         <motion.div variants={itemVariants} className="md:col-span-5 md:pl-8 md:border-l border-[#c5b79e]/25">
                             <ol className="divide-y divide-[#c5b79e]/25">
                                 {[
-                                    ['04', 'Internships'],
+                                    ['05', 'Internships'],
                                     ['10+', 'Projects shipped'],
                                     ['99.67%', 'Steel-defect accuracy'],
                                     ['Finalist', 'National hackathon']

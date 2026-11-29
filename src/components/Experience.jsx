@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { FaBriefcase, FaCalendar, FaMapMarkerAlt, FaCheckCircle } from 'react-icons/fa';
-import { Microscope, Code2, BarChart3, BrainCircuit, Briefcase, CalendarClock, Target } from 'lucide-react';
+import { Microscope, Code2, BarChart3, BrainCircuit, Briefcase, Languages, CalendarClock, Target } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
 const Experience = () => {
@@ -19,13 +19,27 @@ const Experience = () => {
             duration: 'May 2025 - Present',
             location: 'Jamshedpur (On-Site)',
             description: [
-                'AMFF-CNN (MobileNetV2 + FPN): designed a 3.4M-parameter CNN that fuses multi-scale features with channel/spatial attention and learned cross-scale weights — 92.95% macro-F1 on a leakage-free held-out split, Grad-CAM weak localization, 118 ms CPU inference, and a 6-variant ablation across 3 seeds (TensorFlow).',
-                'TinySteelLLM: turned ~30 handcrafted OpenCV descriptors (edges, GLCM texture, FFT, region stats) into short text prompts and classified them with a 2-layer, 4-head Transformer trained from scratch — no pretrained weights or external APIs (PyTorch).',
-                'SteelSense-BiLSTM: scaled to 92 descriptors (~94 tokens) and a 1.75M-parameter BiLSTM with attention/max/mean pooling — 99.67% ± 0.23 on NEU-DET and 99.02% ± 0.40 on SteelDefectX (5 seeds), benchmarked against XGBoost, Random Forest, SVM, MobileNetV3 and ShuffleNetV2. First-author paper under review.'
+                'Built AMFF-CNN, a 3.4M-parameter six-class defect classifier (MobileNetV2 + FPN) with multi-scale feature fusion and channel/spatial attention in TensorFlow/Keras; reached 92.95% macro-F1 on a leakage-free held-out split with 118 ms CPU inference; validated by a 6-variant ablation (3 seeds) and Grad-CAM.',
+                'Designed SteelSense-BiLSTM in PyTorch, converting 92 handcrafted OpenCV descriptors into ~94 tokens classified by a 2-layer attention BiLSTM (1.75M params); scored 99.67% ± 0.23 (NEU-DET) and 99.02% ± 0.40 (SteelDefectX) over 5 seeds.',
+                'Benchmarked SteelSense against 5 baselines: XGBoost, Random Forest, SVM, MobileNetV3 and ShuffleNetV2.',
+                'Implemented TinySteelLLM, a 2-layer, 4-head Transformer encoder trained from random initialization in PyTorch, classifying defects from text representations of ~30 visual descriptors (edges, GLCM texture, FFT, region stats), with no pretrained weights.'
             ],
-            skills: ['Python', 'TensorFlow', 'PyTorch', 'OpenCV', 'MobileNetV2', 'FPN', 'Transformer', 'BiLSTM', 'Grad-CAM'],
+            skills: ['Python', 'TensorFlow', 'Keras', 'PyTorch', 'OpenCV', 'MobileNetV2', 'FPN', 'Transformer', 'BiLSTM', 'Grad-CAM'],
             icon: Microscope,
             color: 'from-purple-500 to-pink-600'
+        },
+        {
+            title: 'Research Project Intern (BIS-sponsored, LITD 0264)',
+            company: 'NIT Jamshedpur',
+            duration: 'May 2026 - Aug 2026',
+            location: 'Jamshedpur (On-Site)',
+            description: [
+                'Compared BPE and SentencePiece tokenization on North-East Indian language text using Python.',
+                'Documented the comparative analysis to support Indian-language standardization under BIS project LITD 0264.'
+            ],
+            skills: ['Python', 'NLP', 'Tokenization', 'BPE', 'SentencePiece'],
+            icon: Languages,
+            color: 'from-amber-500 to-rose-600'
         },
         {
             title: 'Web Development Intern',
@@ -118,7 +132,7 @@ const Experience = () => {
                         variants={itemVariants}
                         className={`text-lg max-w-2xl mx-auto font-medium ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}
                     >
-                        My journey through internships and industrial exposure in backend dev, ML, and Data Science.
+                        My journey through internships and industrial exposure in backend dev, ML, NLP, and Data Science.
                     </motion.p>
                 </div>
 
@@ -212,7 +226,7 @@ const Experience = () => {
                     className="flex flex-wrap justify-center gap-4 mt-20 max-w-4xl mx-auto px-4"
                 >
                     {[
-                        { number: '4', label: 'Internships', icon: Briefcase },
+                        { number: '5', label: 'Internships', icon: Briefcase },
                         { number: '12+', label: 'Months Active', icon: CalendarClock },
                         { number: '99.67%', label: 'Accuracy', icon: Target }
                     ].map((stat, index) => (

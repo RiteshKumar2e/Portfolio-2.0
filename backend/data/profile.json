@@ -1,7 +1,7 @@
 {
   "meta": {
     "last_updated": "2026-08-08",
-    "source": "Ritesh Kumar resume (Ritesh_Kumar_Resume.pdf) + riteshkr.info portfolio",
+    "source": "Ritesh Kumar resumes (Ritesh_Kumar_Resume_ML.pdf, Ritesh_Kumar_Resume_SDE.pdf) + riteshkr.info portfolio",
     "notes": "Single source of truth for the AI representative. Anything not stated here is unknown and must not be invented."
   },
   "basics": {
@@ -129,6 +129,18 @@
         "SteelSense-BiLSTM: scaled this to 92 descriptors tokenized into ~94 tokens and a 2-layer BiLSTM with attention/max/mean pooling (1.75M parameters); 99.67% ± 0.23 on NEU-DET and 99.02% ± 0.40 on SteelDefectX (5 seeds), benchmarked against XGBoost, Random Forest, SVM, MobileNetV3 and ShuffleNetV2; first-author paper under review."
       ],
       "stack": ["Python", "TensorFlow", "PyTorch", "OpenCV", "MobileNetV2", "FPN", "Transformer", "BiLSTM", "Grad-CAM", "Computer Vision"]
+    },
+    {
+      "title": "Research Project Intern (BIS-sponsored, LITD 0264)",
+      "organization": "NIT Jamshedpur",
+      "location": "Jamshedpur, India (On-site)",
+      "start": "May 2026",
+      "end": "Aug 2026",
+      "highlights": [
+        "Compared BPE and SentencePiece tokenization on North-East Indian language text using Python.",
+        "Documented the comparative analysis to support Indian-language standardization under Bureau of Indian Standards (BIS) project LITD 0264."
+      ],
+      "stack": ["Python", "NLP", "Tokenization", "BPE", "SentencePiece"]
     },
     {
       "title": "Web Development Intern",
@@ -575,7 +587,8 @@
     "linkedin": "https://www.linkedin.com/in/riteshkumar-tech",
     "linkedin_alt": "https://www.linkedin.com/in/ritesh-kumar-b5a1a0257/",
     "email": "mailto:riteshkumar90359@gmail.com",
-    "resume_pdf": "/Ritesh_Kumar_Resume.pdf"
+    "resume_pdf_ml": "/Ritesh_Kumar_Resume_ML.pdf",
+    "resume_pdf_sde": "/Ritesh_Kumar_Resume_SDE.pdf"
   },
   "languages_spoken": {
     "note": "Not explicitly stated in the source data. Ritesh has built multilingual products supporting English, Hindi, Bengali, Telugu and Marathi, but that is a product feature, not a claim about his own fluency."
