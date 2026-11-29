@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLenis } from '@studio-freight/react-lenis';
 import {
     Code2, Globe, Github as LucidGithub,
-    Bot, Cpu, FileCheck, LayoutDashboard, ShoppingBag,
+    Bot, BookOpen, SearchCheck, Layers, FileText,
     ScanSearch, GraduationCap, X, ArrowUpRight
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
@@ -365,64 +365,64 @@ const Projects = () => {
             icon: ScanSearch
         },
         {
-            title: 'Age Gender Prediction',
-            role: 'Solo Developer',
-            problem: 'Biometric identification needs fast, accurate age and gender estimation from a live camera feed.',
-            approach: 'Built a real-time deep-learning app using CNNs and Haarcascade classifiers for on-the-fly face detection and prediction.',
-            impact: ['Real-time inference'],
-            tech: ['Deep Learning', 'PyTorch', 'Computer Vision'],
+            title: 'GURUKUL AI',
+            role: 'Solo Developer · ACE Builders Global Hackathon 2026',
+            problem: 'Many school students in India study on a shared, low-cost phone with patchy mobile data and nobody at home to ask when they get stuck.',
+            approach: 'A Hindi-first AI tutor for Classes 1 to 12 that gives a hint first, then a step-by-step solution, pitched at the student’s own class and subjects, in Hindi, Hinglish, English or Telugu. Students can ask by voice or by photographing a question, and a deterministic calculator re-checks numeric answers. Lessons and adaptive practice work offline from IndexedDB and sync later; a Groq → Gemini fallback keeps the tutor answering when rate limits hit, and guardians see progress but never tutor conversations.',
+            impact: ['Classes 1–12 · 4 languages', 'Offline lessons + practice (PWA)', '~340 KB first load on 400 kbps'],
+            tech: ['React 18', 'TypeScript', 'Node.js', 'Express', 'Drizzle ORM', 'Turso', 'Groq', 'Gemini', 'PWA'],
             cloth: 'moss',
-            motif: 'eye',
-            subtitle: 'The Living Mirror',
-            tagline: 'See · Estimate · Predict',
-            github: 'https://github.com/RiteshKumar2e/AGE_GENDER_PREDECTION',
-            demo: '#',
-            icon: Cpu
+            motif: 'laurel',
+            subtitle: 'The Last-Mile Tutor',
+            tagline: 'Hint · Explain · Practise',
+            github: 'https://github.com/RiteshKumar2e/GURUKUL-AI',
+            demo: 'https://gurukul-ai.vercel.app',
+            icon: BookOpen
         },
         {
-            title: 'Combat Online Plagiarism',
+            title: 'Digital Dark Spot',
             role: 'Solo Developer',
-            problem: 'Exact-match checks miss paraphrased or reworded content, letting plagiarism slip through.',
-            approach: 'Built an NLP system that flags duplicated content using cosine similarity over vector embeddings rather than literal text matching.',
-            impact: [],
-            tech: ['NLP', 'Python', 'ML', 'Transformers'],
+            problem: 'Search engines find pages and summarisers condense them, but neither tells you what is missing, where sources disagree, or what is outdated before you act on scholarships, jobs or public services.',
+            approach: 'An evidence-first research platform: add web pages, PDFs, pasted text or web-search results, and it reports potential gaps, contradictions (deadlines, amounts, document lists) and freshness warnings, each linked to the exact highlighted quote. Groq drives the analysis with every quote checked word for word against the source, falling back to rule-based analysis when the AI is unavailable. Findings become a prioritised verification checklist and an exportable report.',
+            impact: ['Every finding linked to evidence', 'AI with rule-based fallback', 'Coverage matrix + checklist'],
+            tech: ['React', 'Node.js', 'Express', 'Groq', 'Tavily / Serper', 'PDF parsing'],
             cloth: 'linen',
             motif: 'docs',
-            subtitle: 'The Honest Page',
-            tagline: 'Compare · Embed · Flag',
-            github: 'https://github.com/RiteshKumar2e/Combat-Online-Plagiarism-with-AI',
-            demo: '#',
-            icon: FileCheck
+            subtitle: 'The Missing Page',
+            tagline: 'Collect · Compare · Verify',
+            github: 'https://github.com/RiteshKumar2e/DIGITAL-DARK-SPOT',
+            demo: 'https://digital-dark-spot-tau.vercel.app',
+            icon: SearchCheck
         },
         {
-            title: 'Sentiment Analysis Pipeline',
-            role: 'Solo Developer',
-            problem: 'Teams need to read sentiment across large volumes of text quickly and see it, not just score it.',
-            approach: 'Built an end-to-end sentiment scoring pipeline using VADER with dynamic Plotly visualizations for fast, readable results.',
-            impact: ['High-speed processing'],
-            tech: ['Python', 'VADER', 'Plotly', 'ML'],
+            title: 'MobileNetV2 Defect Research',
+            role: 'Research Intern · NIT Jamshedpur',
+            problem: 'Steel-defect classifiers rarely show where the defect is, and results are hard to reproduce across datasets.',
+            approach: 'A reproducible research pipeline on NEU-DET and GC10-DET: a MobileNetV2 backbone with a lightweight FPN, pluggable fusion attention (SE, CBAM, ECA, CoordAtt, EMA and the proposed AMFF), a SEAM spatial gate and CSAF cross-scale fusion. Defect regions are recovered post hoc from Grad-CAM, reported separately from supervised detection, which is compared using a custom FCOS-style detector and YOLOv8/11/12 baselines. Every baseline shares the same frozen split, schedule and seed.',
+            impact: ['NEU-DET + GC10-DET', 'CAM-based localization', '11 classification baselines + YOLO'],
+            tech: ['TensorFlow', 'MobileNetV2', 'FPN', 'Grad-CAM', 'Ultralytics YOLO', 'Jupyter'],
             cloth: 'ochre',
-            motif: 'waves',
-            subtitle: 'The Mood Tide',
-            tagline: 'Read · Score · Show',
-            github: 'https://github.com/RiteshKumar2e/Sentiment-Analysis',
+            motif: 'lens',
+            subtitle: 'The Heat Map',
+            tagline: 'Classify · Locate · Compare',
+            github: 'https://github.com/RiteshKumar2e/MobileNetV2',
             demo: '#',
-            icon: LayoutDashboard
+            icon: Layers
         },
         {
-            title: 'Black Friday Sales Model',
+            title: 'FormPilot',
             role: 'Solo Developer',
-            problem: 'Retailers need to forecast customer spending to plan inventory and campaigns ahead of high-demand sales.',
-            approach: 'Built a prediction engine using XGBoost and LightGBM to forecast customer spending behavior from historical sales data.',
-            impact: [],
-            tech: ['XGBoost', 'LightGBM', 'Data Analysis'],
+            problem: 'Students and job seekers type the same facts into portal after portal, and every form words its questions differently.',
+            approach: 'Build a verified profile once and reuse it everywhere. FormPilot extracts details from uploaded documents with pattern rules plus a Groq LLM on a strict JSON schema, flags conflicts between documents, and maps any form’s fields to your profile using local embeddings and RAG over Qdrant. A Chrome/Edge extension fills forms on any website, Smart Answers drafts open-ended responses with sources shown, and nothing is submitted without your explicit approval.',
+            impact: ['Autofill on any website', 'Conflict detection across documents', '72 backend tests'],
+            tech: ['FastAPI', 'React 19', 'TypeScript', 'PostgreSQL', 'Qdrant', 'Groq', 'RAG', 'Chrome Extension'],
             cloth: 'oxblood',
             motif: 'cursor',
-            subtitle: 'The Forecast Ledger',
-            tagline: 'Forecast · Plan · Sell',
-            github: 'https://github.com/RiteshKumar2e/Black-Friday-Sales-Prediction',
-            demo: '#',
-            icon: ShoppingBag
+            subtitle: 'The Filled Form',
+            tagline: 'Extract · Map · Approve',
+            github: 'https://github.com/RiteshKumar2e/Formpilot',
+            demo: 'https://formpilot-six.vercel.app',
+            icon: FileText
         }
     ];
 
