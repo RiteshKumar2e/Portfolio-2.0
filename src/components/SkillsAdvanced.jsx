@@ -68,60 +68,57 @@ const projectDetails = {
             { title: "Where it stands", text: "The work is written up as a first-author paper that is currently under review." }
         ]
     },
-    "Age Gender Prediction": {
-        role: "Solo Developer",
-        code: "https://github.com/RiteshKumar2e/AGE_GENDER_PREDECTION",
-        live: "",
-        summary: "Point a webcam at a face and, in real time, the app estimates the person's age range and gender. It is a small but complete demonstration of computer vision working live, frame by frame.",
+    "GURUKUL AI": {
+        role: "Solo Developer · ACE Builders Global Hackathon 2026",
+        code: "https://github.com/RiteshKumar2e/GURUKUL-AI",
+        live: "https://gurukul-ai.vercel.app",
+        summary: "Many school students in India study on a shared, cheap phone with patchy internet and nobody at home to ask when they get stuck. GURUKUL AI is a Hindi-first tutor for Classes 1 to 12 built for exactly those conditions.",
         steps: [
-            { title: "The goal", text: "Biometric and analytics systems often need quick age and gender estimates straight from a live camera. I wanted a working, real-time demonstration of that idea — not just a result hidden inside a notebook." },
-            { title: "Finding the face first", text: "Before predicting anything, the app has to locate the face in each video frame. I used a Haarcascade classifier — a classic, very fast face detector — to draw a box around the face so the model knows exactly where to look." },
-            { title: "The prediction model", text: "I built and trained a Convolutional Neural Network (CNN) in PyTorch. Once the face is cropped out, the CNN studies it and predicts the most likely age range and gender." },
-            { title: "Making it real-time", text: "The tricky part is doing all of this fast enough to feel instant. I optimised the loop so every camera frame is detected and predicted on the fly, with the results drawn directly onto the live video stream." },
-            { title: "Computer vision end to end", text: "From capturing the camera feed to displaying labels on screen, the whole pipeline is a hands-on example of deep learning and computer vision working together in real time." },
-            { title: "What I learned", text: "Building this taught me to balance speed against accuracy, to cope with different lighting and angles, and — most importantly — to turn a trained model into something that runs smoothly for a real user rather than only on test data." }
+            { title: "Hindi first", text: "The tutor answers in Hindi by default, with Hinglish and English one tap away, and can also reply in Telugu." },
+            { title: "Hints before answers", text: "It gives a hint first, then a step-by-step solution, then a follow-up question, pitched at the student's own class, board and subjects." },
+            { title: "Ask by voice or photo", text: "Students can speak a question or photograph it from a book; the photo is compressed on the phone and the extracted text can be corrected before asking." },
+            { title: "Honest about AI", text: "A deterministic calculator re-checks the tutor's final number, and uncertain or unverified answers are labelled." },
+            { title: "Works on a weak network", text: "Lessons and adaptive practice are stored in IndexedDB and keep working offline. The first visit downloads about 340 KB, measured on a 400 kbps connection." },
+            { title: "Safe for minors", text: "Students give only a name and username. Guardians link with a 6-character code and see progress, never the tutor conversations." }
         ]
     },
-    "Combat Online Plagiarism": {
+    "Digital Dark Spot": {
         role: "Solo Developer",
-        code: "https://github.com/RiteshKumar2e/Combat-Online-Plagiarism-with-AI",
-        live: "",
-        summary: "Most plagiarism checkers only catch text that is copied word-for-word. But people cheat by rewording. This tool understands meaning, not just words, so it catches paraphrased copying too.",
+        code: "https://github.com/RiteshKumar2e/DIGITAL-DARK-SPOT",
+        live: "https://digital-dark-spot-tau.vercel.app",
+        summary: "Search engines find pages and summarisers condense them, but neither tells you what is missing, where sources disagree, or what is out of date. Digital Dark Spot reviews the sources you collect and shows exactly that, with the evidence behind every finding.",
         steps: [
-            { title: "The loophole", text: "Traditional checkers compare text literally, so simply swapping a few words ('big' becomes 'large') is enough to fool them. I wanted a checker that understands what a sentence actually means, not just the letters in it." },
-            { title: "Turning words into meaning", text: "Using NLP and Transformer models, I convert each piece of text into an embedding — a list of numbers that captures its meaning. Two sentences that say the same thing in different words end up with very similar numbers." },
-            { title: "Comparing meaning with cosine similarity", text: "I measure how close two embeddings are using cosine similarity. In plain terms, it scores how 'aligned' two ideas are, on a scale from 0 (unrelated) to 1 (essentially identical)." },
-            { title: "Flagging the copies", text: "If two documents score very high on similarity — even when the wording is completely different — the system flags them as likely plagiarism for a human to review." },
-            { title: "Why it is better", text: "This meaning-based approach catches the sneaky, reworded cases that literal matching always misses, which makes it far more useful for teachers, editors, and reviewers." },
-            { title: "The bigger lesson", text: "The project showed me how modern AI represents language as numbers, and how a simple, well-chosen maths comparison on top of those numbers can solve a problem that exact text-matching never could." }
+            { title: "Collect", text: "Ask a question and add sources: web pages, PDF links, uploaded PDFs, pasted text, or web-search results through Tavily or Serper." },
+            { title: "Find the gaps", text: "It reports topics no source covers, values mentioned without specifics, and critical topics backed by only one source." },
+            { title: "Spot contradictions", text: "Deadlines, amounts, fees, limits and document lists are compared across sources. Last year's deadline is marked as a different cycle, not a contradiction." },
+            { title: "Evidence for everything", text: "Every finding opens the full source text with the exact passage highlighted. AI quotes are checked word for word, with a rule-based fallback when the AI is unavailable." },
+            { title: "Verify before you act", text: "Findings become a prioritised checklist and an exportable report. It says 'not found in the sources reviewed', never 'this does not exist'." }
         ]
     },
-    "Sentiment Analysis Pipeline": {
-        role: "Solo Developer",
-        code: "https://github.com/RiteshKumar2e/Sentiment-Analysis",
+    "MobileNetV2 Defect Research": {
+        role: "Research Intern · NIT Jamshedpur",
+        code: "https://github.com/RiteshKumar2e/MobileNetV2",
         live: "",
-        summary: "Reading thousands of reviews or tweets by hand is impossible. This pipeline reads them for you, scores the mood of each one, and turns the results into clear, interactive charts that anyone can understand.",
+        summary: "A reproducible research pipeline that classifies steel-surface defects and shows where they are, on two datasets, with every number in the paper produced by a single notebook.",
         steps: [
-            { title: "The problem", text: "Businesses are flooded with written feedback. They do not just need a single number; they need to see the overall mood at a glance and understand why it is shifting." },
-            { title: "Scoring the mood with VADER", text: "I used VADER, a tool tuned for everyday language — including slang and emojis — to score each piece of text as positive, negative, or neutral, with no heavy model training required." },
-            { title: "An automated pipeline", text: "I built an end-to-end flow that ingests the text, cleans it, scores it, and organises the results — all automatically and at high speed, so even large batches are processed quickly." },
-            { title: "Making it visual with Plotly", text: "Numbers alone are hard to read, so I added interactive Plotly charts. Now anyone, technical or not, can hover, filter, and instantly see whether sentiment is trending up or down." },
-            { title: "The payoff", text: "It turns a mountain of raw opinions into a clear story that a decision-maker can act on in seconds instead of days." },
-            { title: "Why this design", text: "By combining a fast, reliable scorer with strong visualisation, the tool stays simple to run yet genuinely useful — proof that the right pipeline matters as much as the model itself." }
+            { title: "Two datasets, one contract", text: "NEU-DET (6 classes, 1,800 images) and GC10-DET (10 classes, 2,304 images after cleaning) share the same directory layout, so every function works on both." },
+            { title: "The architecture", text: "A MobileNetV2 backbone feeds a lightweight FPN, with pluggable fusion attention (SE, CBAM, ECA, CoordAtt, EMA and the proposed AMFF), a SEAM spatial gate and CSAF cross-scale fusion." },
+            { title: "Localization, honestly reported", text: "Defect regions come from Grad-CAM heatmaps after classification and are reported separately from supervised detection, never mixed up with it." },
+            { title: "Fair baselines", text: "11 classification baselines plus YOLOv8/11/12 and a custom FCOS-style detector, all trained on the same frozen split, schedule and seed." },
+            { title: "Clean data", text: "Preparing GC10-DET meant fixing a class-name typo, a garbage annotation and 12 filenames reused across class folders." }
         ]
     },
-    "Black Friday Sales Model": {
+    "FormPilot": {
         role: "Solo Developer",
-        code: "https://github.com/RiteshKumar2e/Black-Friday-Sales-Prediction",
-        live: "",
-        summary: "Before a big sale, shops must guess how much each customer will spend so they can stock the right products and target the right offers. This model predicts that spending from past sales data.",
+        code: "https://github.com/RiteshKumar2e/Formpilot",
+        live: "https://formpilot-six.vercel.app",
+        summary: "Students and job seekers type the same facts into portal after portal. FormPilot lets you build a verified profile once and reuse it on any form.",
         steps: [
-            { title: "The business question", text: "Retailers lose money two ways: too much stock that never sells, or too little when demand suddenly spikes. The key to avoiding both is forecasting customer spending in advance." },
-            { title: "Preparing the data with Pandas", text: "Real sales data is messy. I used Pandas to clean it and engineer features — turning raw records such as age, product category, and past purchases into clear signals a model can learn from." },
-            { title: "Training boosting models (XGBoost & LightGBM)", text: "I used XGBoost and LightGBM, two powerful gradient-boosting techniques. In simple terms, they build many small decision-makers that each fix the previous one's mistakes, combining into one very accurate predictor." },
-            { title: "Forecasting spend", text: "The trained model predicts how much a given customer is likely to spend, which helps the business plan inventory and personalise its campaigns ahead of the rush." },
-            { title: "Why these models", text: "Boosting models are a favourite in data competitions because they handle complex patterns in tabular data extremely well — which makes them a natural fit for this kind of forecasting." },
-            { title: "The takeaway", text: "This project tied together the full data-science workflow — cleaning, feature engineering, modelling, and evaluation — to answer a concrete, money-saving business question." }
+            { title: "Read your documents", text: "Pattern rules and a Groq LLM with a strict JSON schema pull name, education, experience and skills from uploaded PDFs." },
+            { title: "Catch conflicts", text: "When two documents disagree, say on a date of birth, both values are shown with their sources and your choice is applied everywhere." },
+            { title: "Understand any form", text: "Form labels are matched by wording, then by meaning with local embeddings, and the closest document passages are retrieved from Qdrant (RAG)." },
+            { title: "Fill anywhere", text: "A Chrome/Edge extension fills forms on any website with no site-specific code, and Smart Answers drafts open-ended responses with sources shown." },
+            { title: "You stay in control", text: "Every answer is reviewed and approved by you. FormPilot never submits anything, and files and personal data are encrypted at rest." }
         ]
     },
     "This Portfolio": {
@@ -684,8 +681,8 @@ const SkillsAdvanced = () => {
                     description: "My primary language for AI/ML, data science, and backend development.",
                     usedIn: [
                         { project: "Steel Surface Defect Detection", detail: "Built the full PyTorch training and inference pipeline." },
-                        { project: "Combat Online Plagiarism", detail: "Implemented the NLP similarity engine over vector embeddings." },
-                        { project: "Sentiment Analysis Pipeline", detail: "Wrote the end-to-end scoring and visualization pipeline." }
+                        { project: "FormPilot", detail: "Wrote the FastAPI backend: document extraction, RAG field mapping and 72 pytest tests." },
+                        { project: "MobileNetV2 Defect Research", detail: "Built the full reproducible pipeline (data, model, training, evaluation, ablations) in one notebook." }
                     ]
                 },
                 {
@@ -805,20 +802,22 @@ const SkillsAdvanced = () => {
                     description: "Designing and training neural networks for computer-vision and prediction tasks.",
                     usedIn: [
                         { project: "Steel Surface Defect Detection", detail: "Built AMFF-CNN and SteelSense-BiLSTM — 99.67% ± 0.23 on NEU-DET." },
-                        { project: "Age Gender Prediction", detail: "Trained a real-time CNN model for live age and gender estimation." }
+                        { project: "MobileNetV2 Defect Research", detail: "MobileNetV2 + FPN with pluggable fusion attention, compared against 11 classification baselines." }
                     ]
                 },
                 {
                     name: "TensorFlow", icon: SiTensorflow, color: "text-[#FF6F00]", level: "Good",
                     description: "Framework for building and training deep-learning models and experimenting with architectures.",
-                    usedIn: []
+                    usedIn: [
+                        { project: "MobileNetV2 Defect Research", detail: "Built the MobileNetV2 + FPN/SEAM/CSAF/AMFF classifier and every baseline in TensorFlow." }
+                    ]
                 },
                 {
                     name: "PyTorch", icon: SiPytorch, color: "text-[#EE4C2C]", level: "Decent",
                     description: "My preferred deep-learning framework for research-style model building and training.",
                     usedIn: [
                         { project: "Steel Surface Defect Detection", detail: "Trained TinySteelLLM, a 2-layer Transformer built from scratch with no pretrained weights." },
-                        { project: "Age Gender Prediction", detail: "Implemented and trained the real-time CNN model." }
+                        { project: "MobileNetV2 Defect Research", detail: "Ran the Ultralytics YOLO detection baselines and the SDF-YOLO prototype." }
                     ]
                 },
                 {
@@ -826,15 +825,14 @@ const SkillsAdvanced = () => {
                     description: "Convolutional neural networks for image classification and detection.",
                     usedIn: [
                         { project: "Steel Surface Defect Detection", detail: "Designed the AMFF-CNN with attention-based multi-scale fusion." },
-                        { project: "Age Gender Prediction", detail: "CNN paired with a Haarcascade classifier for face detection." }
+                        { project: "MobileNetV2 Defect Research", detail: "MobileNetV2 backbone tapped at 4 strides feeding a lightweight feature pyramid." }
                     ]
                 },
                 {
                     name: "OpenCV", icon: SiOpencv, color: "text-[#5C3EE8]", level: "Good",
                     description: "Computer-vision toolkit for image processing and real-time camera pipelines.",
                     usedIn: [
-                        { project: "Steel Surface Defect Detection", detail: "Extracted the handcrafted descriptors (edges, GLCM texture, FFT, region stats) behind TinySteelLLM and SteelSense-BiLSTM." },
-                        { project: "Age Gender Prediction", detail: "Live face detection from the camera feed." }
+                        { project: "Steel Surface Defect Detection", detail: "Extracted the handcrafted descriptors (edges, GLCM texture, FFT, region stats) behind TinySteelLLM and SteelSense-BiLSTM." }
                     ]
                 },
                 {
@@ -846,8 +844,7 @@ const SkillsAdvanced = () => {
                     name: "Pandas", icon: SiPandas, color: "text-[#150458]", level: "Good",
                     description: "Data wrangling and analysis on tabular datasets.",
                     usedIn: [
-                        { project: "Black Friday Sales Model", detail: "Feature engineering on historical sales data before modeling." },
-                        { project: "Sentiment Analysis Pipeline", detail: "Preparing and structuring text data for scoring." }
+                        { project: "MobileNetV2 Defect Research", detail: "Built the per-run logs and the CSV comparison tables across all baselines." }
                     ]
                 },
                 {
@@ -861,9 +858,8 @@ const SkillsAdvanced = () => {
                     name: "Machine Learning", icon: FaChartLine, color: "text-[#FF6F00]", level: "Decent",
                     description: "Training models that learn patterns from data to make predictions and classifications.",
                     usedIn: [
-                        { project: "Black Friday Sales Model", detail: "Forecasted customer spending from historical sales data." },
-                        { project: "Sentiment Analysis Pipeline", detail: "Scored the mood of text at scale." },
-                        { project: "Combat Online Plagiarism", detail: "Detected reworded copying using meaning-based similarity." }
+                        { project: "Steel Surface Defect Detection", detail: "Benchmarked against XGBoost, Random Forest and SVM baselines." },
+                        { project: "MobileNetV2 Defect Research", detail: "Every baseline trained on the same frozen split, augmentation, schedule and seed." }
                     ]
                 },
                 {
@@ -871,29 +867,33 @@ const SkillsAdvanced = () => {
                     description: "Building with large language models — Gemini and LLaMA — for chat, reasoning, and AI agents.",
                     usedIn: [
                         { project: "QuickFix AI Customer Agent", detail: "Runs the category, sentiment, and priority agents on Groq LLaMA 3.3 and Gemini 2.0 Flash." },
-                        { project: "Community AI Platform", detail: "Drives the 5-language assistant through an Amazon Q → Groq → Gemini fallback." }
+                        { project: "Community AI Platform", detail: "Drives the 5-language assistant through an Amazon Q → Groq → Gemini fallback." },
+                        { project: "GURUKUL AI", detail: "Hint-first tutor on Groq with a Gemini fallback, pitched at each student's class." },
+                        { project: "Digital Dark Spot", detail: "Groq finds gaps and contradictions; every quote is checked word for word against the source." }
                     ]
                 },
                 {
                     name: "RAG", icon: FaNetworkWired, color: "text-[#10A37F]", level: "Good",
                     description: "Retrieval-Augmented Generation — grounding an LLM's answers in real source documents so it doesn't guess.",
                     usedIn: [
-                        { project: "QuickFix AI Customer Agent", detail: "Made every agent policy-aware by retrieving real policy docs before answering." }
+                        { project: "QuickFix AI Customer Agent", detail: "Made every agent policy-aware by retrieving real policy docs before answering." },
+                        { project: "FormPilot", detail: "Retrieves the closest document passages from Qdrant to fill each form field." }
                     ]
                 },
                 {
                     name: "NLP", icon: FaLanguage, color: "text-[#4B8BBE]", level: "Good",
                     description: "Natural Language Processing — teaching machines to understand, compare, and score human text.",
                     usedIn: [
-                        { project: "Combat Online Plagiarism", detail: "Compared documents by meaning using vector embeddings." },
-                        { project: "Sentiment Analysis Pipeline", detail: "Processed and scored large volumes of text." }
+                        { project: "FormPilot", detail: "Matches differently worded form labels to profile fields by wording, then by meaning." },
+                        { project: "Digital Dark Spot", detail: "Compares deadlines, amounts and document lists across sources to flag contradictions." },
+                        { project: "BIS Research Project (NIT Jamshedpur)", detail: "Compared BPE and SentencePiece tokenization on North-East Indian language text." }
                     ]
                 },
                 {
                     name: "Transformers", icon: SiHuggingface, color: "text-[#FFD21E]", level: "Good",
                     description: "Modern neural architectures (via Hugging Face) that turn text into meaning-rich embeddings.",
                     usedIn: [
-                        { project: "Combat Online Plagiarism", detail: "Generated embeddings to catch paraphrased plagiarism." }
+                        { project: "FormPilot", detail: "Local bge-small-en-v1.5 embeddings to match form fields by meaning." }
                     ]
                 },
                 {
@@ -901,36 +901,31 @@ const SkillsAdvanced = () => {
                     description: "Enabling software to interpret images and live video — detection, recognition, and classification.",
                     usedIn: [
                         { project: "Steel Surface Defect Detection", detail: "Spotted fine surface defects from production-line images." },
-                        { project: "Age Gender Prediction", detail: "Detected faces and predicted age/gender from a live camera feed." }
+                        { project: "MobileNetV2 Defect Research", detail: "Located defects with Grad-CAM, with no bounding-box supervision." }
                     ]
                 },
                 {
                     name: "XGBoost", icon: FaTree, color: "text-[#337AB7]", level: "Good",
                     description: "Gradient-boosted decision trees — a top performer for structured, tabular prediction.",
                     usedIn: [
-                        { project: "Black Friday Sales Model", detail: "Forecast customer spending with high accuracy on tabular data." }
+                        { project: "Steel Surface Defect Detection", detail: "XGBoost baseline on the handcrafted descriptors, benchmarked against SteelSense." }
                     ]
                 },
                 {
                     name: "LightGBM", icon: FaSitemap, color: "text-[#02C39A]", level: "Decent",
                     description: "A fast, efficient gradient-boosting framework for large tabular datasets.",
-                    usedIn: [
-                        { project: "Black Friday Sales Model", detail: "Paired with XGBoost to model spending patterns efficiently." }
-                    ]
+                    usedIn: []
                 },
                 {
                     name: "Plotly", icon: SiPlotly, color: "text-[#3F4F75]", level: "Decent",
                     description: "Interactive data-visualization library for turning results into readable, explorable charts.",
-                    usedIn: [
-                        { project: "Sentiment Analysis Pipeline", detail: "Built dynamic charts so anyone could read the sentiment at a glance." }
-                    ]
+                    usedIn: []
                 },
                 {
                     name: "Data Analysis", icon: FaChartBar, color: "text-[#150458]", level: "Good",
                     description: "Cleaning, exploring, and drawing insight from raw datasets before any modeling begins.",
                     usedIn: [
-                        { project: "Black Friday Sales Model", detail: "Explored and engineered features from historical sales data." },
-                        { project: "Sentiment Analysis Pipeline", detail: "Structured and summarised large text datasets." }
+                        { project: "MobileNetV2 Defect Research", detail: "Cleaned GC10-DET: a class-name typo, a garbage annotation and 12 colliding filenames." }
                     ]
                 },
                 {

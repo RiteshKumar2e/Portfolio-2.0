@@ -1,13 +1,13 @@
 {
   "meta": {
-    "last_updated": "2026-08-08",
+    "last_updated": "2026-11-29",
     "source": "Ritesh Kumar resumes (Ritesh_Kumar_Resume_ML.pdf, Ritesh_Kumar_Resume_SDE.pdf) + riteshkr.info portfolio",
     "notes": "Single source of truth for the AI representative. Anything not stated here is unknown and must not be invented."
   },
   "basics": {
     "name": "Ritesh Kumar",
     "headline": "Computer Science Engineer — Full-Stack & AI/ML",
-    "summary": "Computer Science engineering student (B.Tech, graduating May 2026) with internship experience in software application development, full-stack engineering, and REST API development at TechMantra Global and the Machine Vision and Intelligence Lab at NIT Jamshedpur. Builds scalable web applications and production AI systems — from async FastAPI backends to deep-learning models deployed for real users.",
+    "summary": "Computer Science engineer (B.Tech, Arka Jain University, Aug 2022 – May 2026, CGPA 8.47) with internship experience in ML research at the Machine Vision and Intelligence Lab, NIT Jamshedpur, NLP research on a BIS-sponsored project (LITD 0264) at NIT Jamshedpur, and backend web development at TechMantra Global. Builds scalable web applications and production AI systems — from async FastAPI backends to deep-learning models deployed for real users.",
     "location": "Jamshedpur, Jharkhand, India",
     "email": "riteshkumar90359@gmail.com",
     "phone": "+91-6206269895",
@@ -33,25 +33,123 @@
       "cgpa": "8.47",
       "start": "Aug 2022",
       "end": "May 2026",
-      "status": "In progress — expected graduation May 2026",
+      "status": "Aug 2022 – May 2026 (as listed on the resume)",
       "coursework": [
         "Data Structures & Algorithms",
         "Object-Oriented Programming",
-        "Database Management Systems"
+        "Database Management Systems",
+        "Operating Systems",
+        "Computer Networks"
       ]
     }
   ],
   "skills": {
-    "languages": ["Python", "JavaScript", "C++", "C", "SQL", "HTML", "CSS"],
-    "backend": ["FastAPI", "Node.js", "Express.js", "REST APIs", "Pydantic", "SQLAlchemy", "JWT", "OAuth 2.0", "RBAC", "Async / concurrent request handling"],
-    "frontend": ["React.js", "React 19", "React Router", "Tailwind CSS", "MUI", "Vite", "Framer Motion", "Three.js / React Three Fiber"],
-    "databases": ["PostgreSQL", "MySQL", "SQLite (Turso / LibSQL)", "MongoDB", "Schema design", "Indexing", "Connection pooling"],
-    "system_design": ["Caching", "Fault tolerance & fallbacks", "Rate limiting", "Async I/O", "Concurrency", "Stateless services"],
-    "cs_fundamentals": ["Data Structures & Algorithms", "OOP", "Design Patterns", "DBMS"],
-    "ai_ml": ["TensorFlow", "Keras", "PyTorch", "scikit-learn", "OpenCV", "NumPy", "Pandas", "MobileNetV2", "Feature Pyramid Network (FPN)", "RAG (Retrieval-Augmented Generation)", "XGBoost", "LightGBM", "NLP / Transformers / embeddings", "VADER sentiment analysis", "Transformers (from scratch)", "BiLSTM", "Grad-CAM", "LLM APIs"],
-    "llm_apis": ["Groq API (LLaMA 3.3)", "Google Gemini 2.0 Flash", "Multi-model fallback pipelines"],
-    "google_technologies": ["Gemini API", "Google OAuth 2.0", "Google Colab / Jupyter"],
-    "tools_and_deployment": ["Git", "GitHub Actions (CI/CD)", "Docker", "Docker Compose", "Vercel", "Render", "VS Code", "Brevo (transactional email/SMTP)"],
+    "languages": [
+      "Python",
+      "JavaScript",
+      "C++",
+      "C",
+      "SQL",
+      "HTML",
+      "CSS"
+    ],
+    "backend": [
+      "FastAPI",
+      "Node.js",
+      "Express.js",
+      "REST APIs",
+      "Pydantic",
+      "SQLAlchemy",
+      "JWT",
+      "OAuth 2.0",
+      "RBAC",
+      "Async / concurrent request handling"
+    ],
+    "frontend": [
+      "React.js",
+      "React 19",
+      "React Router",
+      "Tailwind CSS",
+      "MUI",
+      "Vite",
+      "Framer Motion",
+      "Three.js / React Three Fiber",
+      "Context API",
+      "React Native"
+    ],
+    "databases": [
+      "PostgreSQL",
+      "MySQL",
+      "SQLite (Turso / LibSQL)",
+      "MongoDB",
+      "Schema design",
+      "Indexing",
+      "Connection pooling",
+      "Qdrant (vector database)",
+      "ChromaDB (vector store)"
+    ],
+    "system_design": [
+      "Caching",
+      "Fault tolerance & fallbacks",
+      "Rate limiting",
+      "Async I/O",
+      "Concurrency",
+      "Stateless services"
+    ],
+    "cs_fundamentals": [
+      "Data Structures & Algorithms",
+      "OOP",
+      "Design Patterns",
+      "DBMS",
+      "Operating Systems",
+      "Computer Networks"
+    ],
+    "ai_ml": [
+      "TensorFlow",
+      "Keras",
+      "PyTorch",
+      "scikit-learn",
+      "OpenCV",
+      "NumPy",
+      "Pandas",
+      "MobileNetV2",
+      "Feature Pyramid Network (FPN)",
+      "RAG (Retrieval-Augmented Generation)",
+      "XGBoost",
+      "LightGBM",
+      "NLP / Transformers / embeddings",
+      "VADER sentiment analysis",
+      "Transformers (from scratch)",
+      "BiLSTM",
+      "Grad-CAM",
+      "LLM APIs",
+      "Tokenization (BPE, SentencePiece)",
+      "AI Agents / multi-agent workflows",
+      "Feature Engineering",
+      "Model Evaluation & Ablations"
+    ],
+    "llm_apis": [
+      "Groq API (LLaMA 3.3)",
+      "Google Gemini 2.0 Flash",
+      "Multi-model fallback pipelines",
+      "Amazon Q"
+    ],
+    "google_technologies": [
+      "Gemini API",
+      "Google OAuth 2.0",
+      "Google Colab / Jupyter"
+    ],
+    "tools_and_deployment": [
+      "Git",
+      "GitHub Actions (CI/CD)",
+      "Docker",
+      "Docker Compose",
+      "Vercel",
+      "Render",
+      "VS Code",
+      "Brevo (transactional email/SMTP)",
+      "pytest"
+    ],
     "self_assessed_levels": {
       "note": "Levels as stated on the portfolio site and resume (Proficient > Good > Decent).",
       "proficient": [
@@ -124,11 +222,23 @@
       "end": "Present",
       "highlights": [
         "Steel defect classification on NEU-DET and SteelDefectX (1,800 + 1,631 images).",
+        "Built Python data processing pipelines for 3,431 images across 2 datasets, extracting 92 handcrafted OpenCV descriptors and converting them into about 94 tokens for lightweight models.",
         "AMFF-CNN (MobileNetV2 + FPN): designed a 3.4M-parameter CNN that fuses multi-scale FPN features using channel/spatial attention and learned cross-scale weights; 92.95% macro-F1 on a leakage-free held-out split, Grad-CAM weak localization, 118 ms CPU inference; 6-variant ablation across 3 seeds (TensorFlow).",
         "TinySteelLLM (Transformer, from scratch): converted ~30 handcrafted OpenCV descriptors (edges, GLCM texture, FFT, region stats) into short text prompts and classified them with a 2-layer, 4-head Transformer encoder trained from random initialization — no pretrained weights or external APIs (PyTorch).",
         "SteelSense-BiLSTM: scaled this to 92 descriptors tokenized into ~94 tokens and a 2-layer BiLSTM with attention/max/mean pooling (1.75M parameters); 99.67% ± 0.23 on NEU-DET and 99.02% ± 0.40 on SteelDefectX (5 seeds), benchmarked against XGBoost, Random Forest, SVM, MobileNetV3 and ShuffleNetV2; first-author paper under review."
       ],
-      "stack": ["Python", "TensorFlow", "PyTorch", "OpenCV", "MobileNetV2", "FPN", "Transformer", "BiLSTM", "Grad-CAM", "Computer Vision"]
+      "stack": [
+        "Python",
+        "TensorFlow",
+        "PyTorch",
+        "OpenCV",
+        "MobileNetV2",
+        "FPN",
+        "Transformer",
+        "BiLSTM",
+        "Grad-CAM",
+        "Computer Vision"
+      ]
     },
     {
       "title": "Research Project Intern (BIS-sponsored, LITD 0264)",
@@ -140,7 +250,13 @@
         "Compared BPE and SentencePiece tokenization on North-East Indian language text using Python.",
         "Documented the comparative analysis to support Indian-language standardization under Bureau of Indian Standards (BIS) project LITD 0264."
       ],
-      "stack": ["Python", "NLP", "Tokenization", "BPE", "SentencePiece"]
+      "stack": [
+        "Python",
+        "NLP",
+        "Tokenization",
+        "BPE",
+        "SentencePiece"
+      ]
     },
     {
       "title": "Web Development Intern",
@@ -155,7 +271,17 @@
         "Secured the API with stateless JWT auth (1-hour expiry), bcrypt hashing, duplicate-account checks, and email/phone login.",
         "Built the React frontend with React Router (7 pages), protected routes for dashboard and profile, and a Context API auth store that keeps users logged in across reloads (React 19, Vite)."
       ],
-      "stack": ["Node.js", "Express.js", "React 19", "React Router", "Vite", "JWT", "bcrypt", "REST APIs", "TheMealDB API"]
+      "stack": [
+        "Node.js",
+        "Express.js",
+        "React 19",
+        "React Router",
+        "Vite",
+        "JWT",
+        "bcrypt",
+        "REST APIs",
+        "TheMealDB API"
+      ]
     },
     {
       "title": "Data Science Intern",
@@ -168,7 +294,13 @@
         "Built mini-projects addressing real-world data problems.",
         "Produced advanced visualizations using Pandas and Seaborn."
       ],
-      "stack": ["Python", "Pandas", "Seaborn", "Jupyter", "EDA"]
+      "stack": [
+        "Python",
+        "Pandas",
+        "Seaborn",
+        "Jupyter",
+        "EDA"
+      ]
     },
     {
       "title": "Machine Learning Intern",
@@ -181,15 +313,20 @@
         "Processed large datasets for model training.",
         "Analyzed overfitting and bias-variance trade-offs."
       ],
-      "stack": ["Python", "scikit-learn", "NumPy", "ML algorithms"]
+      "stack": [
+        "Python",
+        "scikit-learn",
+        "NumPy",
+        "ML algorithms"
+      ]
     }
   ],
   "project_guidance": {
     "note": "How to talk about the projects. This is framing, not extra facts — every claim must still come from the project entries themselves.",
     "tiers": {
       "flagship": "The three strongest, each for a different reason: QuickFix (distributed AI systems engineering), Community AI Platform (full-stack product with real users), Steel Surface Defect Detection (ML research with a paper under review).",
-      "substantial": "Real, shipped applications that show breadth: SOEIT Student Achievement Portal, ArthaNova, 3D Interactive Portfolio.",
-      "supporting": "Smaller focused builds that demonstrate specific fundamentals: Age & Gender Prediction, Combat Online Plagiarism, Sentiment Analysis Pipeline, Black Friday Sales Prediction."
+      "substantial": "Real, shipped applications that show breadth: SOEIT Student Achievement Portal, FormPilot, GURUKUL AI, Digital Dark Spot, ArthaNova, 3D Interactive Portfolio.",
+      "supporting": "Focused research work that shows ML depth: MobileNetV2 Defect Research (the reproducible CAM-localization pipeline behind the steel-defect work)."
     },
     "answering_superlatives": "There is no single 'best' project on record. When asked for the strongest/best project, present the three flagships and say what each one demonstrates, then pick the most relevant one for the role being hired for. If the role is unknown, ask. Do not silently default to whichever project has the loudest numbers.",
     "picking_by_role": {
@@ -198,8 +335,10 @@
       "ML / computer vision / research": "Steel Surface Defect Detection",
       "full-stack with auth and role-based access": "SOEIT Student Achievement Portal",
       "frontend / data visualisation": "ArthaNova or the 3D Interactive Portfolio",
-      "NLP": "Combat Online Plagiarism",
-      "classical ML on tabular data": "Black Friday Sales Prediction"
+      "NLP / RAG / document AI": "FormPilot",
+      "AI for education / low-bandwidth products": "GURUKUL AI",
+      "evidence-grounded LLM analysis": "Digital Dark Spot",
+      "reproducible CV research / localization": "MobileNetV2 Defect Research"
     },
     "honesty_note": "Tier and 'best for' labels are an organising assessment of the evidence below, not claims Ritesh has made. Say so if asked how the ranking was decided."
   },
@@ -228,8 +367,24 @@
         "REST APIs guarded by Google OAuth 2.0 + email OTP and JWT-based RBAC.",
         "FastAPI, React 19, SQLAlchemy and Turso."
       ],
-      "impact": ["2.5 s → ~0.5 s API response time", "3-tier LLM fallback", "English, Hindi and Hinglish support", "RAG policy-grounded replies"],
-      "stack": ["FastAPI", "React 19", "SQLAlchemy", "Turso (LibSQL)", "Groq API (LLaMA 3.3)", "Gemini 2.0 Flash", "TF-IDF/TextBlob", "Google OAuth 2.0", "JWT", "RAG"],
+      "impact": [
+        "2.5 s → ~0.5 s API response time",
+        "3-tier LLM fallback",
+        "English, Hindi and Hinglish support",
+        "RAG policy-grounded replies"
+      ],
+      "stack": [
+        "FastAPI",
+        "React 19",
+        "SQLAlchemy",
+        "Turso (LibSQL)",
+        "Groq API (LLaMA 3.3)",
+        "Gemini 2.0 Flash",
+        "TF-IDF/TextBlob",
+        "Google OAuth 2.0",
+        "JWT",
+        "RAG"
+      ],
       "links": {
         "live": "https://riteshkr.online",
         "github": "https://github.com/RiteshKumar2e/customer-complaint-agent_new"
@@ -259,8 +414,27 @@
         "JWT + bcrypt auth, Pydantic validation and rate limiting.",
         "FastAPI, React, SQLAlchemy and Turso."
       ],
-      "impact": ["100+ active users", "50+ government schemes, courses and jobs", "5 Indian languages", "27 REST endpoints"],
-      "stack": ["FastAPI", "React", "SQLAlchemy", "Turso (LibSQL)", "Amazon Q", "Groq API", "Gemini", "Brevo API", "News API", "YouTube API", "JWT", "bcrypt", "Pydantic"],
+      "impact": [
+        "100+ active users",
+        "50+ government schemes, courses and jobs",
+        "5 Indian languages",
+        "27 REST endpoints"
+      ],
+      "stack": [
+        "FastAPI",
+        "React",
+        "SQLAlchemy",
+        "Turso (LibSQL)",
+        "Amazon Q",
+        "Groq API",
+        "Gemini",
+        "Brevo API",
+        "News API",
+        "YouTube API",
+        "JWT",
+        "bcrypt",
+        "Pydantic"
+      ],
       "links": {
         "live": "https://communityai.co.in",
         "github": "https://github.com/RiteshKumar2e/Community-Empowering-2.0"
@@ -288,8 +462,24 @@
         "SteelSense-BiLSTM: 92 descriptors tokenized into ~94 tokens, 2-layer BiLSTM with attention/max/mean pooling, 1.75M parameters.",
         "Benchmarked against XGBoost, Random Forest, SVM, MobileNetV3 and ShuffleNetV2."
       ],
-      "impact": ["99.67% ± 0.23 on NEU-DET (5 seeds)", "99.02% ± 0.40 on SteelDefectX (5 seeds)", "92.95% macro-F1 for AMFF-CNN", "First-author paper under review"],
-      "stack": ["Python", "TensorFlow", "PyTorch", "OpenCV", "MobileNetV2", "FPN", "Transformer", "BiLSTM", "Grad-CAM", "XGBoost"],
+      "impact": [
+        "99.67% ± 0.23 on NEU-DET (5 seeds)",
+        "99.02% ± 0.40 on SteelDefectX (5 seeds)",
+        "92.95% macro-F1 for AMFF-CNN",
+        "First-author paper under review"
+      ],
+      "stack": [
+        "Python",
+        "TensorFlow",
+        "PyTorch",
+        "OpenCV",
+        "MobileNetV2",
+        "FPN",
+        "Transformer",
+        "BiLSTM",
+        "Grad-CAM",
+        "XGBoost"
+      ],
       "links": {
         "live": null,
         "github": "https://github.com/RiteshKumar2e/Steel_Surface_Defect_NEU_DET-DATASET"
@@ -318,8 +508,20 @@
         "JWT-based RBAC and BLOB storage for certificates.",
         "Node.js, Express 5, React 19 and Turso."
       ],
-      "impact": ["Live in production", "Sub-100 ms lookups on 10k+ records", "90+ curated hackathons", "One-click ATS resume (DOCX/PDF)"],
-      "stack": ["Node.js", "Express 5", "React 19", "Turso (LibSQL)", "JWT", "RBAC"],
+      "impact": [
+        "Live in production",
+        "Sub-100 ms lookups on 10k+ records",
+        "90+ curated hackathons",
+        "One-click ATS resume (DOCX/PDF)"
+      ],
+      "stack": [
+        "Node.js",
+        "Express 5",
+        "React 19",
+        "Turso (LibSQL)",
+        "JWT",
+        "RBAC"
+      ],
       "links": {
         "live": "https://soeit-acheivement-portal.vercel.app",
         "github": "https://github.com/RiteshKumar2e/SOEIT-Acheivement-portal"
@@ -345,122 +547,196 @@
         "Frontend talks to backend APIs to fetch and update financial data dynamically.",
         "Modular, scalable architecture designed for adding new financial features."
       ],
-      "impact": ["Live deployment", "Interactive visualizations"],
-      "stack": ["React", "REST APIs", "JavaScript"],
+      "impact": [
+        "Live deployment",
+        "Interactive visualizations"
+      ],
+      "stack": [
+        "React",
+        "REST APIs",
+        "JavaScript"
+      ],
       "links": {
         "live": "https://arthanova.vercel.app",
         "github": "https://github.com/RiteshKumar2e/ArthaNova"
       }
     },
     {
-      "name": "Age & Gender Prediction",
-      "tier": "supporting",
-      "status": "Working demo",
-      "best_for": "Computer vision fundamentals, real-time inference",
-      "why_it_stands_out": "Shows a trained model turned into something that runs live on a camera feed, not a result hidden inside a notebook.",
-      "hardest_part": "Doing detection and prediction fast enough per frame to feel instant, while coping with varied lighting and face angles.",
+      "name": "FormPilot",
+      "tier": "substantial",
+      "status": "Live at formpilot-six.vercel.app",
+      "best_for": "Applied NLP, RAG, document AI, full-stack product",
+      "why_it_stands_out": "Turns a daily annoyance (retyping the same facts into every portal) into a reusable, verified profile that fills forms on any website, while the user approves every answer.",
+      "hardest_part": "Matching form labels that every portal words differently to the right profile field, without site-specific code.",
       "key_decisions": [
-        "Haarcascade for face detection first — classic and very fast — so the CNN only ever sees a cropped face.",
-        "Optimising the loop for the speed/accuracy trade-off rather than chasing benchmark numbers."
+        "Two-stage field matching: wording first (token and trigram overlap), then meaning (local bge-small-en-v1.5 embeddings) only when wording fails.",
+        "RAG over Qdrant so answers are grounded in passages from the user's own documents.",
+        "Human approval as a hard rule: FormPilot never submits anything; approval marks an application Ready for Submission.",
+        "Conflicts between documents (e.g. two dates of birth) are shown with sources and the user's choice is applied everywhere."
       ],
-      "what_was_learned": "How to balance speed against accuracy, and how much work it takes to move a trained model from test data to something that runs smoothly for a real user.",
       "role": "Solo Developer",
-      "period": "Not specified",
-      "problem": "Biometric and analytics systems need fast, accurate age and gender estimation from a live camera feed.",
-      "what_was_built": "A real-time deep-learning app that detects faces with a Haarcascade classifier and predicts age range and gender with a CNN, drawing results onto the live video stream.",
+      "period": "2026",
+      "problem": "Students, job seekers and professionals type the same facts into portal after portal, and every form words its questions differently.",
+      "what_was_built": "A reusable application profile: upload documents once, FormPilot extracts and verifies your details, then a Chrome/Edge extension fills forms on any website from that profile, with Smart Answers drafting open-ended responses and the user approving every answer.",
       "engineering_details": [
-        "Haarcascade face detection per video frame before prediction.",
-        "CNN built and trained in PyTorch on cropped faces.",
-        "Inference loop optimized so detection and prediction feel instant on a live feed."
+        "Extraction with pattern rules plus a Groq LLM on a strict JSON schema; results merged field by field.",
+        "Passages embedded locally with bge-small-en-v1.5 (fastembed) and stored encrypted in Qdrant.",
+        "Manifest V3 Chrome/Edge extension that works on any website with no site-specific code.",
+        "Workflow engine with recorded steps, signed webhooks and an autofill API.",
+        "scrypt passwords, JWT in an httpOnly cookie, Google sign-in (OAuth 2.0 + PKCE), Fernet encryption of files and personal data.",
+        "72 backend pytest tests that run offline, plus an accuracy eval on labelled forms."
       ],
-      "impact": ["Real-time inference"],
-      "stack": ["Deep Learning", "PyTorch", "Computer Vision", "OpenCV"],
+      "impact": [
+        "Autofill on any website",
+        "Conflict detection across documents",
+        "72 backend tests"
+      ],
+      "stack": [
+        "FastAPI",
+        "SQLAlchemy 2",
+        "Pydantic 2",
+        "React 19",
+        "TypeScript",
+        "Vite",
+        "Tailwind CSS 4",
+        "PostgreSQL",
+        "Qdrant",
+        "Groq",
+        "fastembed",
+        "Chrome Extension (MV3)"
+      ],
       "links": {
-        "live": null,
-        "github": "https://github.com/RiteshKumar2e/AGE_GENDER_PREDECTION"
+        "live": "https://formpilot-six.vercel.app",
+        "github": "https://github.com/RiteshKumar2e/Formpilot"
       }
     },
     {
-      "name": "Combat Online Plagiarism with AI",
-      "tier": "supporting",
-      "status": "Working project",
-      "best_for": "NLP, embeddings, semantic similarity",
-      "why_it_stands_out": "Attacks a loophole rather than a task: catching reworded plagiarism that literal text-matching always misses.",
-      "hardest_part": "Judging similarity by meaning rather than wording, so swapping 'big' for 'large' no longer defeats the checker.",
+      "name": "GURUKUL AI",
+      "tier": "substantial",
+      "status": "Working prototype, live at gurukul-ai.vercel.app (built for the ACE Builders Global Hackathon 2026)",
+      "best_for": "AI for education, offline-first PWA, low-bandwidth product design",
+      "why_it_stands_out": "Designed around real constraints — a shared low-cost phone, patchy data, no one at home to help — rather than ideal conditions.",
+      "hardest_part": "Keeping the tutor useful on a weak network: lessons and practice had to work offline and sync later, and the first load had to stay small.",
       "key_decisions": [
-        "Transformer embeddings so two sentences that say the same thing in different words end up with similar vectors.",
-        "Cosine similarity to score how aligned two ideas are, with high-scoring pairs flagged for a human to review rather than auto-judged."
+        "Hindi by default, with Hinglish and English one tap away; the tutor can also reply in Telugu.",
+        "Hints before answers: a hint, then a step-by-step solution, then a follow-up question, pitched at the student's class.",
+        "A deterministic calculator re-checks numeric answers, and unverified answers are labelled.",
+        "Guardians see progress but never the tutor conversations."
       ],
-      "what_was_learned": "How modern AI represents language as numbers, and how a simple, well-chosen mathematical comparison on top of those numbers can solve a problem exact matching never could.",
       "role": "Solo Developer",
-      "period": "Not specified",
-      "problem": "Exact-match plagiarism checkers miss paraphrased or reworded content — swapping a few synonyms defeats them.",
-      "what_was_built": "An NLP system that converts text into Transformer embeddings and flags likely plagiarism using cosine similarity between meanings rather than literal text matching.",
+      "period": "2026",
+      "problem": "Many school students in India study on a shared, low-cost phone with patchy mobile data and nobody at home to ask when they get stuck.",
+      "what_was_built": "A Hindi-first AI tutor for Classes 1 to 12 with voice and photo questions, lessons and adaptive practice that work offline, chapter quizzes, progress tracking and a parent/teacher view.",
       "engineering_details": [
-        "Text converted to vector embeddings that capture meaning.",
-        "Cosine similarity scores how aligned two pieces of text are (0 = unrelated, 1 = essentially identical).",
-        "High-similarity pairs are flagged for human review."
+        "React 18 + Vite + TypeScript PWA; IndexedDB stores chapter packs, an offline answer queue and cached voice replies.",
+        "Node.js/Express/TypeScript API with Zod validation, JWT auth and Drizzle ORM on Turso.",
+        "Groq for the tutor with a fallback model and Gemini when rate limits hit; Sarvam for voice.",
+        "About 340 KB first download, measured with the network throttled to 400 kbps and 400 ms latency."
       ],
-      "impact": ["Catches paraphrased plagiarism that literal matching misses"],
-      "stack": ["NLP", "Python", "Transformers", "ML"],
+      "impact": [
+        "Classes 1–12",
+        "Hindi, Hinglish, English, Telugu",
+        "Offline lessons and practice",
+        "~340 KB first load"
+      ],
+      "stack": [
+        "React 18",
+        "TypeScript",
+        "Vite",
+        "Tailwind",
+        "Node.js",
+        "Express",
+        "Drizzle ORM",
+        "Turso",
+        "Groq",
+        "Gemini",
+        "PWA"
+      ],
       "links": {
-        "live": null,
-        "github": "https://github.com/RiteshKumar2e/Combat-Online-Plagiarism-with-AI"
+        "live": "https://gurukul-ai.vercel.app",
+        "github": "https://github.com/RiteshKumar2e/GURUKUL-AI"
       }
     },
     {
-      "name": "Sentiment Analysis Pipeline",
-      "tier": "supporting",
-      "status": "Working project",
-      "best_for": "Data pipelines, analytics, visualisation",
-      "why_it_stands_out": "Ends at a decision, not a score: interactive charts let a non-technical reader see sentiment trends instead of reading numbers.",
-      "hardest_part": "Turning a mountain of raw opinions into a story a decision-maker can act on in seconds.",
+      "name": "Digital Dark Spot",
+      "tier": "substantial",
+      "status": "Live at digital-dark-spot-tau.vercel.app",
+      "best_for": "Evidence-grounded LLM analysis, information verification",
+      "why_it_stands_out": "Instead of summarising sources, it shows what they leave out, where they disagree and what is out of date, with the exact quote behind every finding.",
+      "hardest_part": "Making AI findings trustworthy: every quote the AI cites is checked word for word against the source, and a rule-based analysis takes over when the AI is unavailable.",
       "key_decisions": [
-        "VADER because it handles everyday language including slang and emojis with no heavy training required.",
-        "Plotly charts so anyone can hover and filter — pairing a fast scorer with strong visualisation rather than chasing a bigger model."
+        "Findings are prompts for verification, not verdicts: it says 'not found in the sources reviewed', never 'this does not exist'.",
+        "A past cycle's deadline is classed as a different cycle, not a contradiction.",
+        "Profile-specific freshness thresholds (12 months for scholarships, jobs and public services; 24 general; 60 academic)."
       ],
       "role": "Solo Developer",
-      "period": "Not specified",
-      "problem": "Teams need to read sentiment across large volumes of text quickly, and see it rather than just score it.",
-      "what_was_built": "An end-to-end sentiment scoring pipeline using VADER with dynamic Plotly visualizations for fast, readable results.",
+      "period": "2026",
+      "problem": "People decide on scholarships, jobs and public services using scattered sources that are often incomplete, contradictory or outdated, and search or summaries do not show that.",
+      "what_was_built": "An evidence-first research platform: add web pages, PDFs, pasted text or web-search results, and it reports potential gaps, contradictions and freshness warnings, a coverage matrix, and a prioritised verification checklist, exportable as a report.",
       "engineering_details": [
-        "VADER handles everyday language including slang and emojis with no heavy training required.",
-        "Automated ingest → clean → score → organize flow for large batches.",
-        "Interactive Plotly charts let non-technical users hover and filter to see sentiment trends."
+        "Node.js + Express API with validators, rate limits, CORS and Helmet; React frontend.",
+        "Safe fetcher for web pages and PDFs with page-by-page extraction; optional Tavily or Serper web search.",
+        "Groq for primary analysis with a rule-based fallback.",
+        "Evidence inspector highlights the exact passage, with page numbers for PDFs."
       ],
-      "impact": ["High-speed batch processing"],
-      "stack": ["Python", "VADER", "Plotly", "ML"],
+      "impact": [
+        "Every finding linked to evidence",
+        "AI with rule-based fallback",
+        "Coverage matrix and verification checklist"
+      ],
+      "stack": [
+        "React",
+        "Node.js",
+        "Express",
+        "Groq",
+        "Tavily / Serper",
+        "PDF parsing"
+      ],
       "links": {
-        "live": null,
-        "github": "https://github.com/RiteshKumar2e/Sentiment-Analysis"
+        "live": "https://digital-dark-spot-tau.vercel.app",
+        "github": "https://github.com/RiteshKumar2e/DIGITAL-DARK-SPOT"
       }
     },
     {
-      "name": "Black Friday Sales Prediction",
+      "name": "MobileNetV2 Defect Research (CAM-based localization)",
       "tier": "supporting",
-      "status": "Working project",
-      "best_for": "Classical ML on tabular data, feature engineering",
-      "why_it_stands_out": "Answers a concrete money question — how much will this customer spend — and covers the full data-science workflow end to end.",
-      "hardest_part": "Turning messy real sales records into features a model can actually learn from.",
+      "status": "Research code (Jupyter notebook)",
+      "best_for": "Reproducible computer-vision research, attention modules, CAM localization",
+      "why_it_stands_out": "Every architecture, split, metric and paper table comes from one notebook, and CAM-based localization is reported separately from supervised detection instead of being passed off as detection.",
+      "hardest_part": "Comparing many attention variants and baselines fairly across two datasets: same frozen split, augmentation, schedule and seed for every model.",
       "key_decisions": [
-        "Pandas feature engineering to convert raw records (age, product category, past purchases) into clear signals.",
-        "XGBoost and LightGBM because gradient boosting handles complex patterns in tabular data particularly well."
+        "Image-level classification with localization recovered post hoc from Grad-CAM, never conflated with bounding-box detection.",
+        "Pluggable fusion attention compared head to head: none, SE, CBAM, ECA, CoordAtt, EMA and the proposed AMFF.",
+        "Both datasets consumed through one directory contract so every function works on both."
       ],
-      "what_was_learned": "The full workflow — cleaning, feature engineering, modelling and evaluation — tied to a business question rather than a benchmark.",
-      "role": "Solo Developer",
-      "period": "Not specified",
-      "problem": "Retailers lose money on both overstock and stockouts; the fix is forecasting customer spend in advance.",
-      "what_was_built": "A prediction engine using XGBoost and LightGBM to forecast customer spending behavior from historical sales data.",
+      "role": "Research Intern, NIT Jamshedpur",
+      "period": "2026",
+      "problem": "Steel-defect classifiers rarely show where the defect is, and results are hard to reproduce across datasets.",
+      "what_was_built": "A MobileNetV2 + FPN pipeline with SEAM spatial gating and CSAF cross-scale fusion for steel-surface-defect classification with Grad-CAM localization on NEU-DET and GC10-DET, plus supervised detection comparisons (custom FCOS-style detector, YOLOv8/11/12).",
       "engineering_details": [
-        "Pandas-based cleaning and feature engineering from raw records (age, product category, past purchases).",
-        "Gradient-boosting models (XGBoost, LightGBM) chosen for strong performance on tabular data.",
-        "Full data-science workflow: cleaning, feature engineering, modelling, evaluation."
+        "NEU-DET (6 classes, 1,800 images) and GC10-DET (10 classes, 2,304 images after cleaning).",
+        "GC10-DET cleaning: fixed a class-name typo, a garbage annotation, and 12 filenames reused across class folders.",
+        "Baselines: ResNet50, VGG16, DenseNet121, MobileNet, MobileNetV2, MobileNetV3Large, EfficientNetB0, EfficientNetV2B0, ResNet18, ResNet34, ShuffleNetV2.",
+        "Runs on CPU; frozen split versioned with a sha256 sidecar."
       ],
-      "impact": [],
-      "stack": ["XGBoost", "LightGBM", "Pandas", "Data Analysis"],
+      "impact": [
+        "Two datasets",
+        "CAM-based localization",
+        "11 classification baselines + YOLO detectors"
+      ],
+      "stack": [
+        "TensorFlow",
+        "MobileNetV2",
+        "FPN",
+        "Grad-CAM",
+        "Ultralytics YOLO",
+        "PyTorch",
+        "OpenCV",
+        "Jupyter"
+      ],
       "links": {
         "live": null,
-        "github": "https://github.com/RiteshKumar2e/Black-Friday-Sales-Prediction"
+        "github": "https://github.com/RiteshKumar2e/MobileNetV2"
       }
     },
     {
@@ -486,8 +762,18 @@
         "Framer Motion for entry/modal animation, GSAP ScrollTrigger for scroll reveals.",
         "React Three Fiber / Three.js for 3D visuals without hurting page performance."
       ],
-      "impact": ["Live at riteshkr.info"],
-      "stack": ["React 18", "Vite", "Tailwind CSS", "Framer Motion", "GSAP", "Three.js", "React Three Fiber"],
+      "impact": [
+        "Live at riteshkr.info"
+      ],
+      "stack": [
+        "React 18",
+        "Vite",
+        "Tailwind CSS",
+        "Framer Motion",
+        "GSAP",
+        "Three.js",
+        "React Three Fiber"
+      ],
       "links": {
         "live": "https://riteshkr.info",
         "github": "https://github.com/RiteshKumar2e"
@@ -496,11 +782,28 @@
   ],
   "publications": [
     {
-      "title": "SteelSense-BiLSTM",
-      "authors": "Ritesh Kumar, K. K. Singh",
+      "title": "SteelSense: A BiLSTM-Based Feature Prompt Learning Framework for Steel Surface Defect Classification with Auxiliary Localization",
+      "authors": "Ritesh Kumar (first author), K. K. Singh",
+      "type": "Journal",
       "venue": "Discover Computing, Springer Nature",
       "year": "2026",
-      "status": "Under Review"
+      "status": "Under peer review"
+    },
+    {
+      "title": "Risk-Controlled Selective Inspection for Steel Surface Defect Detection Across Multiple Datasets",
+      "authors": "Co-author",
+      "type": "Journal",
+      "venue": "International Journal of Computational Intelligence Systems (IJCIS), Springer Nature",
+      "year": "2026",
+      "status": "Under review"
+    },
+    {
+      "title": "A Local Feature-Prompt Transformer Framework for Steel Surface Defect Classification & Localization using LLM-Based Steel Surface Defect Detection",
+      "authors": "Co-author",
+      "type": "Conference",
+      "venue": "MAI-2026, SVNIT Surat",
+      "year": "Sep 2026",
+      "status": "Presented"
     }
   ],
   "achievements": [
@@ -554,7 +857,7 @@
   ],
   "leadership": [
     {
-      "role": "General Secretary & President, Code & Compute Society (CCS)",
+      "role": "General Secretary (2026–Present) and former President (2025), Code & Compute Society (CCS)",
       "organization": "Arka Jain University",
       "detail": "Leads the university's coding community — organizing technical events, mentoring students, collaborating with faculty and promoting software development initiatives."
     },
