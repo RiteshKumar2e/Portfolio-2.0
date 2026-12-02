@@ -10,7 +10,7 @@ const Hero = () => {
 
     const handleDownloadCV = (file) => {
         const link = document.createElement('a');
-        link.href = `/${file}?v=3`;
+        link.href = `/${file}?v=4`;
         link.download = file;
         link.setAttribute('target', '_blank');
         document.body.appendChild(link);
