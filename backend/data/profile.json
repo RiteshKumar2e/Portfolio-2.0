@@ -1,6 +1,6 @@
 {
   "meta": {
-    "last_updated": "2026-11-29",
+    "last_updated": "2026-12-02",
     "source": "Ritesh Kumar resumes (Ritesh_Kumar_Resume_ML.pdf, Ritesh_Kumar_Resume_SDE.pdf) + riteshkr.info portfolio",
     "notes": "Single source of truth for the AI representative. Anything not stated here is unknown and must not be invented."
   },
@@ -788,6 +788,14 @@
       "venue": "Discover Computing, Springer Nature",
       "year": "2026",
       "status": "Under peer review"
+    },
+    {
+      "title": "SDF-YOLO: Residual Integration of Spatial Context into a Pretrained Detector for Steel Surface Defect Detection",
+      "authors": "Co-author",
+      "type": "Journal",
+      "venue": "SN Computer Science, Springer Nature",
+      "year": "2026",
+      "status": "Under review"
     },
     {
       "title": "Risk-Controlled Selective Inspection for Steel Surface Defect Detection Across Multiple Datasets",

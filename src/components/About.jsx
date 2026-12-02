@@ -103,7 +103,7 @@ const About = () => {
                                 { number: '10+', label: 'Projects', icon: FolderGit2 },
                                 { number: '5+', label: 'Tech Stack', icon: Layers },
                                 { number: '1', label: 'Year Exp', icon: CalendarDays },
-                                { number: '1', label: 'Research Paper', icon: BookOpen, note: 'Under review', title: 'SteelSense-BiLSTM — first author, under review at Discover Computing (Springer Nature)' }
+                                { number: '4', label: 'Research Papers', icon: BookOpen, note: '3 in review · 1 presented', title: 'SteelSense (first author, Discover Computing) · SDF-YOLO (SN Computer Science) · Risk-Controlled Selective Inspection (IJCIS) · Local Feature-Prompt Transformer (presented at MAI-2026, SVNIT Surat)' }
                             ].map((stat, index) => (
                                 <motion.div
                                     key={index}
@@ -115,8 +115,8 @@ const About = () => {
                                     <div className={`text-3xl font-black mt-1 ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>{stat.number}</div>
                                     <div className="text-[9px] uppercase tracking-widest font-black text-slate-500">{stat.label}</div>
                                     {stat.note && (
-                                        <span className="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-bronze-400/50 text-[9px] uppercase tracking-[0.14em] whitespace-nowrap text-bronze-700 dark:text-bronze-300">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-bronze-500 animate-pulse" />
+                                        <span className="mt-1 inline-flex max-w-full items-center justify-center gap-1.5 px-2.5 py-0.5 rounded-xl border border-bronze-400/50 text-[9px] leading-snug text-center uppercase tracking-[0.1em] text-bronze-700 dark:text-bronze-300">
+                                            <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-bronze-500 animate-pulse" />
                                             {stat.note}
                                         </span>
                                     )}

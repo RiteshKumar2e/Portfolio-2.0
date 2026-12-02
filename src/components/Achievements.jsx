@@ -24,8 +24,8 @@ const Achievements = () => {
         achievements: [
             {
                 icon: FaBookOpen,
-                title: 'First-Author Research Paper',
-                description: 'SteelSense-BiLSTM, with K. K. Singh — under review at Discover Computing (Springer Nature), 2026.',
+                title: '4 Research Papers',
+                description: 'First author of SteelSense (under review, Discover Computing, Springer Nature); co-author of SDF-YOLO (under review, SN Computer Science), Risk-Controlled Selective Inspection (under review, IJCIS) and a Local Feature-Prompt Transformer paper presented at MAI-2026, SVNIT Surat.',
                 color: 'from-indigo-600 to-violet-600',
                 gradient: 'bg-gradient-to-br from-indigo-600/10 to-violet-600/10',
                 category: 'Achievements'
