@@ -1,236 +1,200 @@
 <div align="center">
 
-# 🚀 Ritesh Kumar — AI Portfolio
+# Ritesh Kumar · Portfolio
 
-**A 3D interactive portfolio with a built-in AI representative.**
-Instead of reading a resume, recruiters chat with an AI that answers questions about the candidate — grounded strictly in a structured profile, and honest enough to say *"I don't know"* when the answer isn't there.
+**A night-time desk you scroll through, with an AI that answers questions about my work.**
 
-[![Live](https://img.shields.io/badge/Live-riteshkr.info-6366f1?style=flat-square)](https://riteshkr.info)
-[![React](https://img.shields.io/badge/React-18-61dafb?style=flat-square&logo=react&logoColor=white)](https://react.dev)
+Full-stack and AI/ML engineer. B.Tech CSE, Arka Jain University. Research intern at NIT Jamshedpur.
+
+[![Live](https://img.shields.io/badge/Live-riteshkr.info-f2a65a?style=flat-square)](https://riteshkr.info)
+[![React](https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react&logoColor=white)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Three.js](https://img.shields.io/badge/Three.js-r170-000000?style=flat-square&logo=threedotjs&logoColor=white)](https://threejs.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![Vite](https://img.shields.io/badge/Vite-5-646cff?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](#license)
+[![Vite](https://img.shields.io/badge/Vite-6-646cff?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
 
-[**Live Demo**](https://riteshkr.info) · [**Report a Bug**](https://github.com/RiteshKumar2e) · [**Contact**](#author)
+[**Visit the site**](https://riteshkr.info) · [Résumé (SDE)](https://riteshkr.info/Ritesh_Kumar_Resume_SDE.pdf) · [Résumé (ML)](https://riteshkr.info/Ritesh_Kumar_Resume_ML.pdf) · [LinkedIn](https://www.linkedin.com/in/riteshkumar-tech)
 
 </div>
 
 ---
 
-## Table of Contents
+## Contents
 
-- [Overview](#overview)
-- [What the AI Does](#what-the-ai-does)
-- [Architecture](#architecture)
-- [Getting Started](#getting-started)
-- [Question Log](#question-log)
+- [What's on the site](#whats-on-the-site)
+- [The AI representative](#the-ai-representative)
+- [Tech stack](#tech-stack)
+- [Project structure](#project-structure)
+- [Running it locally](#running-it-locally)
+- [Updating the content](#updating-the-content)
 - [Deployment](#deployment)
-- [Updating the Candidate Data](#updating-the-candidate-data)
-- [Tech Stack](#tech-stack)
-- [Portfolio Features](#portfolio-features)
-- [Author](#author)
-- [License](#license)
+- [Credits and licence](#credits-and-licence)
+- [Contact](#contact)
 
 ---
 
-## Overview
+## What's on the site
 
-This project reimagines the developer portfolio as a conversation. A 3D, animated frontend showcases the work; a grounded AI representative lets visitors *interrogate* it — asking about projects, skills, and experience, scoring a job description against the candidate, or generating interview questions.
-
-The AI never invents facts. Every answer is grounded in a single structured profile (`backend/data/profile.json`), and the system is engineered to degrade gracefully under real-world load through a multi-provider model failover chain.
-
----
-
-## What the AI Does
-
-| Capability | How it works |
+| Section | What you'll find |
 | --- | --- |
-| **Answers questions about the candidate** | Streams token-by-token from the Groq API, grounded in `backend/data/profile.json`. |
-| **Never hallucinates** | The system prompt forbids inventing facts, estimating, rounding metrics, or assuming adjacent tech — anything unknown is declined explicitly. |
-| **Remembers the conversation** | Prior turns are replayed, so *"which one was the hardest?"* resolves against what was already discussed. |
-| **Survives rate limits** | An ordered chain of models across two providers — a `429` sidelines one link and the next answers, so the chat keeps working. |
-| **Scores a job description** | Paste a JD → a 0–100 suitability score with matching skills, **missing** skills, strengths, concerns, and an interview recommendation. |
-| **Generates interview questions** | Questions anchored to real projects and metrics, each labelled with what it probes. |
-| **Speaks and listens** | Voice input via the Web Speech API, plus text-to-speech for answers. |
-| **Exports the chat** | Print-to-PDF transcript of the conversation. |
-| **Records who asked what** | Every question is logged server-side with the asker's details and downloadable as an Excel workbook — owner only. See [Question Log](#question-log). |
+| **Hero** | A 3D desk scene. The monitor shows live code, and switches to my SDE or ML résumé on request. |
+| **Selected work** | Three case studies (QuickFix AI, Community AI, steel-defect research), each with a pipeline that lights up as you scroll. |
+| **Ask AI** | A chat that answers recruiters' questions about me, grounded only in my résumé data. |
+| **Projects** | A horizontal gallery of shipped projects with live demos and source links. |
+| **Journey** | A scroll-driven roadmap from 2022 to today. |
+| **Skills** | Logo tiles grouped by area. Click a skill to see how well I know it and where I've used it, then open a project for the step-by-step story. |
+| **Achievements** | Hackathon results, NPTEL certificates, research papers and leadership roles. |
+| **Contact** | A desk of draggable items: the résumé book, a business card, LinkedIn and GitHub stamps. |
+
+**Two résumés.** Visitors pick the one that fits the role they're hiring for: **SDE** (software / full-stack) or **ML** (AI / research). Both can be viewed on the monitor or downloaded.
+
+**Built for every screen.** The layout is tested from 360 px phones to wide desktops. Heavy scroll effects are simplified on small screens, and `prefers-reduced-motion` is respected.
 
 ---
 
-## Architecture
+## The AI representative
+
+Instead of reading a résumé, a recruiter can ask *"Walk me through his strongest project"* and get an answer streamed back in real time.
+
+- **Grounded, not guessed.** Every answer comes from one structured file, [`backend/data/profile.json`](backend/data/profile.json). The system prompt forbids inventing facts or rounding numbers, and the AI says so when it doesn't know.
+- **Remembers the conversation**, so follow-ups like *"which one was hardest?"* work.
+- **Stays up under load.** An ordered chain of Groq and Gemini models; if one is rate-limited, the next one answers.
+- **English, Hindi or auto**, chosen per question.
+- **Knows who's asking.** Before the first answer, visitors give their name, email and LinkedIn once (company optional); this is remembered in their browser.
+- **Owner-only question log.** Every question is logged with the asker's details and can be exported to Excel. Visitors can't read or delete it.
+- **Handles abuse before the model sees it.** Two warnings, then that visitor's chat is turned off.
+
+The backend also offers job-description scoring and interview-question generation through its API. See [`backend/README.md`](backend/README.md) for every endpoint and setting.
+
+---
+
+## Tech stack
+
+| Layer | Technologies |
+| --- | --- |
+| **Frontend** | React 19, TypeScript, Vite 6 |
+| **3D and motion** | Three.js, React Three Fiber, drei, postprocessing, GSAP ScrollTrigger, Lenis smooth scroll |
+| **Backend** | FastAPI, Pydantic v2, httpx (async, server-sent events), Uvicorn |
+| **AI** | Groq (LLaMA 3.3) and Gemini APIs, streaming responses, multi-model failover |
+| **Storage** | Turso (libSQL) for the question log, with a local JSONL fallback |
+| **Hosting** | Vercel (frontend), Render (backend) |
+
+---
+
+## Project structure
 
 ```
-Portfolio 2.0/
-├── backend/                       # FastAPI service (see backend/README.md)
-│   ├── app/
-│   │   ├── main.py                # routes, CORS, rate limiting, SSE streaming
-│   │   ├── prompts.py             # system prompt / anti-hallucination rules
-│   │   ├── llm.py                 # LLM client + model failover & cooldowns
-│   │   ├── profile_store.py       # loads / validates / renders the profile
-│   │   ├── chat_log.py            # question log + Excel/CSV export
-│   │   ├── moderation.py          # abuse word list, strikes & blocking
-│   │   ├── turso.py               # libSQL storage for log / strikes / reset marker
-│   │   ├── geo.py                 # optional IP → city lookup for the log
-│   │   ├── schemas.py             # Pydantic models
-│   │   └── config.py              # env-driven settings
-│   ├── data/profile.json          # ← the single source of truth
-│   ├── requirements.txt
-│   ├── render.yaml                # one-click Render blueprint
-│   └── Dockerfile
-├── src/
-│   ├── components/
-│   │   ├── AIRepresentative.jsx    # chat section (tabs, composer, toolbar)
-│   │   └── ai/
-│   │       ├── useChat.js          # streaming, memory, persistence, abort
-│   │       ├── ChatBubble.jsx      # message + copy / listen actions
-│   │       ├── MarkdownLite.jsx    # dependency-free markdown renderer
-│   │       └── speech.js           # speech-to-text and text-to-speech hooks
-│   ├── lib/aiClient.js             # fetch + SSE stream parsing
-│   ├── lib/visitor.js              # who's asking — ids + optional contact card
-│   └── components/…                # rest of the portfolio (Hero, Projects, …)
+├── frontend/                            # the website (React + Vite)
+│   ├── public/
+│   │   ├── models/night-desk.glb        # the 3D desk scene
+│   │   ├── images/                      # résumé previews, project screenshots, profile photo
+│   │   ├── Ritesh_Kumar_Resume_SDE.pdf
+│   │   └── Ritesh_Kumar_Resume_ML.pdf
+│   ├── src/
+│   │   ├── data.ts                      # all page content: profile, projects, journey, achievements…
+│   │   ├── skillsData.ts                # skills, levels, where each was used, project stories
+│   │   ├── App.tsx                      # page layout and scroll animations
+│   │   ├── scene/DeskScene.tsx          # the 3D desk and the monitor screen
+│   │   ├── components/
+│   │   │   ├── AskAI.tsx                # chat UI
+│   │   │   ├── SkillsExplorer.tsx       # skill tiles and the details pop-up
+│   │   │   ├── Achievements.tsx
+│   │   │   ├── Roadmap.tsx
+│   │   │   ├── ContactDesk.tsx
+│   │   │   └── ResumeBook.tsx
+│   │   └── ai/                          # chat client, streaming, visitor details, markdown renderer
+│   ├── scripts/resume_to_image.py       # turns the résumé PDFs into monitor images
+│   └── package.json
+├── backend/                             # the AI service (FastAPI, has its own README)
+│   ├── app/                             # routes, prompts, LLM failover, question log, moderation
+│   └── data/profile.json                # everything the AI knows about me
+├── README.md
+└── LICENSE
 ```
 
 ---
 
-## Getting Started
+## Running it locally
 
-### Prerequisites
+**Needs:** Node.js 18+ and npm. For the backend, also Python 3.10+ and a free [Groq API key](https://console.groq.com/keys).
 
-- **Node.js** 18+ and npm
-- **Python** 3.10+
-- A free **Groq API key** — [console.groq.com/keys](https://console.groq.com/keys)
-- *(Optional)* a **Gemini API key** to extend the failover chain
+### Frontend
 
-### 1. Backend
+```bash
+cd frontend
+npm install
+npm run dev          # opens http://localhost:3000
+```
+
+The chat talks to the deployed backend by default, so the frontend works on its own. The deployed backend only accepts requests from `localhost:3000`, so keep that port.
+
+### Backend (optional)
 
 ```bash
 cd backend
 python -m venv .venv
 .venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-
-copy .env.example .env            # macOS/Linux: cp .env.example .env
-# add your free key from https://console.groq.com/keys
-
+copy .env.example .env            # macOS/Linux: cp .env.example .env, then add GROQ_API_KEY
 uvicorn app.main:app --reload --port 8000
 ```
 
-Verify: [http://localhost:8000/api/health](http://localhost:8000/api/health) · interactive docs at `/docs`.
+Then point the frontend at it: create `frontend/.env` with `VITE_AI_API_URL=http://localhost:8000` and restart `npm run dev`. Health check: `http://localhost:8000/api/health`. API docs: `/docs`.
 
-### 2. Frontend
+### Other commands
 
-```bash
-npm install
-cp .env.example .env               # VITE_AI_API_URL=http://localhost:8000
-npm run dev                        # http://localhost:3000
-```
+Run these inside `frontend/`.
 
-Scroll to **Ask AI**, or click *Ask AI* in the navbar.
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Type-check and build for production into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Run ESLint |
 
 ---
 
-## Question Log
+## Updating the content
 
-A portfolio chat is only half useful if the questions evaporate. Every question a visitor asks — and every job description they paste — is appended to an append-only JSONL file the moment the answer finishes, and rendered on demand as a formatted **Excel workbook**: one row per question, 34 columns.
-
-Each row carries who asked, not just what they asked:
-
-| | |
+| To change… | Edit |
 | --- | --- |
-| **Identity** | Name and email, asked once before the first answer via a *"who's asking?"* card, plus an optional company/role and LinkedIn profile. Saved per browser, so it never interrupts again. |
-| **Recognition** | A visitor id stable across visits, a session id per tab, plus conversation id and turn number, so a five-question conversation reads as one thread. |
-| **Origin** | IP address, city / region / country / ISP (with `GEO_LOOKUP_ENABLED`), the page they asked from, and where they arrived from. |
-| **Context** | Device, OS, browser, screen size, their timezone, browser language, and the reply language they picked. |
-| **The exchange** | Question, full answer, which model answered, status, and reply time. |
+| Text, projects, journey, achievements, papers, links | [`frontend/src/data.ts`](frontend/src/data.ts) |
+| Skills, comfort levels, where each skill was used | [`frontend/src/skillsData.ts`](frontend/src/skillsData.ts) |
+| What the AI knows | [`backend/data/profile.json`](backend/data/profile.json), validated at startup, so a mistake fails loudly |
+| A résumé | Replace the PDF in `frontend/public/`, then run `python scripts/resume_to_image.py` inside `frontend/` to refresh the monitor image |
 
-**Access is owner-only.** Visitors can neither see nor delete the log — the chat UI has no delete-all button at all, and conversations stay put. Reading, exporting and erasing all require `ADMIN_TOKEN`, checked with a constant-time compare; deletion additionally needs an explicit `confirm=DELETE-ALL`.
-
-**Deleting resets the visitors too.** Their details live in their own browser, out of the server's reach, so a wipe publishes a timestamp that every browser compares against the last one it saw — anything newer clears the saved name and email, and the next question asks for them again. Only a *newer* stamp counts, so an ephemeral disk losing the marker on a cold start resets nobody.
-
-Reading, exporting and erasing the log all go through the owner-only API — search, paging, Excel/CSV export and delete-everything. The shell equivalents are in [`backend/README.md`](backend/README.md#the-question-log).
-
-**Abusive messages are handled before the model sees them.** A word list (English, Hinglish and Devanagari, matched at word boundaries so ordinary words are never caught) gives two warnings; the third abusive message is flagged in the log and disables chatting for that visitor, tracked by visitor id *and* IP so clearing browser storage does not reset it. Clearing the log lifts every block.
-
-> Storage is **Turso (libSQL)** in production — set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` and the log, the reset marker and the abuse strikes all survive deploys and cold starts. Without them everything falls back to a local JSONL file, which Render's free plan deletes on every restart.
+Keep `data.ts` and `profile.json` in step, so the page and the AI tell the same story.
 
 ---
 
 ## Deployment
 
-### Backend → Render (free tier)
+**Frontend (Vercel).** Import the repo, set **Root Directory** to `frontend` and use the **Vite** preset: build command `npm run build`, output folder `dist`. Set `VITE_AI_API_URL` only if you use your own backend.
 
-New **Web Service** with root directory `backend`:
+**Backend (Render).** Create a web service with root directory `backend`:
 
 - **Build:** `pip install -r requirements.txt`
 - **Start:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 - **Health check:** `/api/health`
-- **Env vars:** `GROQ_API_KEY`, `ALLOWED_ORIGINS` (your frontend URL)
+- **Environment:** `GROQ_API_KEY`, `ALLOWED_ORIGINS`, plus optional Gemini, Turso and admin settings (all listed in [`backend/README.md`](backend/README.md))
 
-The included `render.yaml` works as a Blueprint, and the `Dockerfile` covers Koyeb / Railway / Fly.
-
-### Frontend → Vercel (free tier)
-
-Import the repo with framework preset **Vite**:
-
-- **Build:** `npm run build`
-- **Output:** `dist`
-- **Env var:** `VITE_AI_API_URL=https://your-service.onrender.com`
-
-Then redeploy.
-
-> ⚠️ Render's free tier sleeps after ~15 min idle — the first request can take 30–60s. The UI communicates this instead of just failing.
+`render.yaml` works as a Render Blueprint, and the `Dockerfile` covers other hosts. Render's free tier sleeps when idle, so the first reply can take about 30 seconds; the chat shows this instead of failing.
 
 ---
 
-## Updating the Candidate Data
+## Credits and licence
 
-Everything the AI knows lives in [`backend/data/profile.json`](backend/data/profile.json) — basics, education, skills, experience, projects, publications, achievements, certifications, leadership, and links. Edit it and restart; no prompt or code changes required.
+The site design, 3D desk and most of the frontend come from the **Night Desk Portfolio** template by **Mohammad Hassim**, used under a purchased licence that does not allow the template to be reused or redistributed.
 
-The profile is validated by Pydantic at startup, so a typo fails loudly instead of quietly producing an AI that knows nothing. With `ADMIN_TOKEN` set, you can swap the profile on a running deployment:
-
-```bash
-curl -X PUT https://your-service.onrender.com/api/profile \
-  -H "X-Admin-Token: $ADMIN_TOKEN" -H "Content-Type: application/json" \
-  --data @backend/data/profile.json
-```
-
+My own code is MIT-licensed: the AI backend, the chat client and the skills and achievements sections. My name, photo, résumés and written content are all rights reserved. See [`LICENSE`](LICENSE) for exactly which files fall under which terms.
 
 ---
 
-## Tech Stack
+## Contact
 
-| Layer | Technologies |
-| --- | --- |
-| **Frontend** | React 18, Vite 5, Tailwind CSS 3, Framer Motion, GreenSock Animation Platform(GSAP), Three.js / React Three Fiber, Lucide icons |
-| **Backend** | FastAPI, Pydantic v2, httpx (async SSE), Uvicorn |
-| **LLM** | Groq + Gemini APIs — streaming, JSON mode, nine-link failover chain |
-| **Hosting** | Vercel (frontend), Render (backend) |
+**Ritesh Kumar**, Jamshedpur, India. Open to software engineering and AI/ML roles.
 
----
-
-## Portfolio Features
-
-3D particle background · glassmorphism UI · dark / light theme · scroll-triggered reveals · smooth scrolling (Lenis) · an interactive skill explorer that links each skill to the projects it was used in · scroll progress indicator · full responsiveness from mobile to desktop.
-
----
-
-## Author
-
-**Ritesh Kumar** — B.Tech CSE, Arka Jain University (CGPA 8.47, graduating May 2026)
-
-- 🌐 Portfolio: [riteshkr.info](https://riteshkr.info)
-- 💻 GitHub: [@RiteshKumar2e](https://github.com/RiteshKumar2e)
-- 💼 LinkedIn: [riteshkumar-tech](https://www.linkedin.com/in/riteshkumar-tech)
-- ✉️ Email: [riteshkumar90359@gmail.com](mailto:riteshkumar90359@gmail.com)
-
----
-
-## License
-
-Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for details.
-
-<div align="center">
-
-*Built with React, FastAPI, and a healthy distrust of hallucinating AIs.*
-
-</div>
+- Website: [riteshkr.info](https://riteshkr.info)
+- LinkedIn: [riteshkumar-tech](https://www.linkedin.com/in/riteshkumar-tech)
+- GitHub: [@RiteshKumar2e](https://github.com/RiteshKumar2e)
+- Email: [riteshkumar90359@gmail.com](mailto:riteshkumar90359@gmail.com)
+- ORCID: [0009-0009-0057-6839](https://orcid.org/0009-0009-0057-6839)

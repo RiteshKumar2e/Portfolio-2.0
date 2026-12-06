@@ -247,7 +247,8 @@
       "start": "May 2026",
       "end": "Aug 2026",
       "highlights": [
-        "Compared BPE and SentencePiece tokenization on North-East Indian language text using Python.",
+        "Compared BPE and SentencePiece subword tokenization in Python for low-resource North-East Indian languages.",
+        "Measured fertility, vocabulary coverage and OOV rate across three languages and several vocabulary sizes, and reported the trade-offs to BIS.",
         "Documented the comparative analysis to support Indian-language standardization under Bureau of Indian Standards (BIS) project LITD 0264."
       ],
       "stack": [
@@ -816,6 +817,21 @@
   ],
   "achievements": [
     {
+      "title": "Shinchan Online Hackathon 2026 — Rank 8 (Top 10)",
+      "detail": "Digital Dark Spot secured 8th rank in the 24-hour Shinchan Online Hackathon 2026, organized by Devengers on Unstop; also earned Top 50 recognition.",
+      "year": "2026"
+    },
+    {
+      "title": "AI Quiz Off 2026 — Rank 11",
+      "detail": "Ranked 11th out of 3,410 ranked participants (16,500+ registrations from 34+ countries), organized by Devengers.",
+      "year": "2026"
+    },
+    {
+      "title": "Hack in Hills '26 — Top 500 Participants",
+      "detail": "Recognised among the top 500 participants of Hack in Hills '26, a national-level hackathon powered by TinyFish and organised by Nexido, Web3India & BuilderBase, held 20–21 November 2026.",
+      "year": "2026"
+    },
+    {
       "title": "AutonomousHacks '26 — Offline Finalist",
       "detail": "Selected from 2,000+ participants for the offline finale of the Agentic AI track, organized by GDG Gandhinagar.",
       "year": "2026"
@@ -829,6 +845,11 @@
       "title": "Naukri Campus Young Turks — 98.61 Percentile",
       "detail": "Merit Certificate awarded in Round 1 (2025).",
       "year": "2025"
+    },
+    {
+      "title": "Naukri Campus Young Turks 2026 — 97.01 Percentile",
+      "detail": "Certificate of Merit (presented by HCLTech), 19 Oct 2026, in India's largest skill contest.",
+      "year": "2026"
     },
     {
       "title": "CodeFest, Arka Jain University — 2nd Place",
@@ -849,6 +870,11 @@
   "certifications": [
     {
       "name": "Database Management Systems (DBMS)",
+      "issuer": "NPTEL",
+      "year": "Not specified"
+    },
+    {
+      "name": "Ethical Hacking",
       "issuer": "NPTEL",
       "year": "Not specified"
     },
