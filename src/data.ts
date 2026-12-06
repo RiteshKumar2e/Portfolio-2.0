@@ -14,15 +14,15 @@ export type ResumeKind = keyof typeof resumes;
 export const profile = {
   name: "Ritesh Kumar",
   first: "Ritesh",
-  role: "Full-Stack & AI/ML Engineer",
-  stack: ["Python", "FastAPI", "React", "PyTorch", "TensorFlow"],
+  role: "AI/ML & Full-Stack Engineer",
+  stack: ["Python", "PyTorch", "TensorFlow", "FastAPI", "React"],
   location: "Jamshedpur, India",
   /** IANA time zone, e.g. "Asia/Kolkata", "Europe/London", "America/New_York" */
   timezone: "Asia/Kolkata",
   /** Short label shown after the clock, e.g. "IST", "GMT", "EST" */
   timezoneLabel: "IST",
   intro:
-    "I build scalable web apps and production AI systems, from async FastAPI backends to deep-learning models deployed for real users.",
+    "I build production AI systems and scalable web apps, from deep-learning models to the async FastAPI backends that serve them to real users.",
   links: {
     github: "https://github.com/RiteshKumar2e",
     linkedin: "https://www.linkedin.com/in/riteshkumar-tech",
@@ -36,9 +36,9 @@ export const profile = {
 /** Meta tags (browser tab, search results, link previews). */
 export const site = {
   url: "https://riteshkr.info",
-  title: "Ritesh Kumar · Full-Stack & AI/ML Engineer",
+  title: "Ritesh Kumar · AI/ML & Full-Stack Engineer",
   description:
-    "Ritesh Kumar, Computer Science engineer from Jamshedpur. Full-stack web platforms with FastAPI and React, and AI/ML research on steel-defect detection at NIT Jamshedpur.",
+    "Ritesh Kumar, Computer Science engineer from Jamshedpur. AI/ML research on steel-defect detection at NIT Jamshedpur, and full-stack web platforms with FastAPI and React.",
 };
 
 /** Signature shown in the header, loading screen and book covers.
@@ -50,7 +50,7 @@ export const signature = {
 /** Headings and short sentences across the page. */
 export const copy = {
   status: "Open to work",
-  headline: "I build web platforms and the AI models inside them.",
+  headline: "I build AI models and the web platforms that ship them.",
   work: {
     heading: "Three problems I owned end to end.",
     intro: "My flagship builds: an AI support system, a live platform with real users and a research model with a paper under review.",
@@ -63,7 +63,7 @@ export const copy = {
   skillsHeading: "What I reach for.",
   contactIntro:
     "Everything about me is on this desk. Drag things around, open a résumé, take my card or stamp your way to LinkedIn.",
-  deskNote: "Open to SDE, Full-Stack & AI/ML roles",
+  deskNote: "Open to AI/ML, SDE & Full-Stack roles",
   deskNoteSmall: "Jamshedpur, India",
   photoCaption: "Jamshedpur, 2026",
   year: "2026",
@@ -72,7 +72,7 @@ export const copy = {
 /** Text inside the book pages. Keep it short so it fits on a page. */
 export const about = {
   paragraphs: [
-    "Computer Science engineer (B.Tech, Arka Jain University, CGPA 8.47). I build scalable web apps and production AI systems, from async FastAPI backends to deep-learning models deployed for real users.",
+    "Computer Science engineer (B.Tech, Arka Jain University, CGPA 8.47). I build production AI systems and scalable web apps, from deep-learning models to the async FastAPI backends that serve them to real users.",
     "Research intern at the Machine Vision & Intelligence Lab, NIT Jamshedpur. General Secretary of the Code & Compute Society and Community Lead of GDG on Campus.",
   ],
   values: [
@@ -89,6 +89,7 @@ export const about = {
 export const screenCode = {
   shipped: [
     { key: "accuracy", value: "99.67% NEU-DET" },
+    { key: "papers", value: "4, first author on 1" },
     { key: "latency", value: "2.5s -> 0.5s" },
     { key: "users", value: "100+ active" },
   ],
@@ -332,7 +333,7 @@ export const projects = [
 /** One look per book: the 3D book on the desk and the reader's cover share it.
     Keep the keys; change titles, subtitles and colours. */
 export const bookCovers: Record<string, { title: string; sub: string; color: string }> = {
-  resume: { title: "Ritesh Kumar", sub: "Full-Stack & AI/ML Engineer", color: "#1c2a5c" },
+  resume: { title: "Ritesh Kumar", sub: "AI/ML & Full-Stack Engineer", color: "#1c2a5c" },
   about: { title: "About me", sub: "Who I am and how I work", color: "#22396e" },
   work: { title: "Selected work", sub: "Problems I owned", color: "#8a6420" },
   projects: { title: "Projects", sub: "Things I've shipped", color: "#7a2a22" },
