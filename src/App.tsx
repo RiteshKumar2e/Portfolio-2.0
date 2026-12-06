@@ -351,7 +351,7 @@ export default function App() {
         });
         gsap.utils.toArray<HTMLElement>(".project").forEach((p) => {
           const visual = p.querySelector(".project__visual");
-          if (!visual) return; // the "more on GitHub" card has no picture
+          if (!visual || visual.querySelector(".pstats")) return; // no picture to zoom: the "more" card and the results panels
           gsap.fromTo(visual, { scale: 1.15 }, { scale: 1, ease: "none", scrollTrigger: { trigger: "#projects", start: "top top", end: () => "+=" + distance(), scrub: true } });
         });
       } else {
