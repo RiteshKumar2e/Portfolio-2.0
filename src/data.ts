@@ -246,8 +246,26 @@ export const experience = [
 /** The first project gets the large card. */
 export const projects = [
   {
+    title: "Community AI Platform",
+    tag: "Featured · Full-stack · Multilingual AI",
+    description: "100+ active users find 50+ government schemes, courses and jobs, with an AI assistant that answers in 5 Indian languages.",
+    stack: ["FastAPI", "React", "SQLAlchemy", "Turso", "Groq", "Gemini"],
+    repo: "https://github.com/RiteshKumar2e/Community-Empowering-2.0",
+    live: "https://communityai.co.in",
+    image: "/projects/community-ai.png",
+  },
+  {
+    title: "QuickFix AI Customer Agent",
+    tag: "Multi-agent · RAG",
+    description: "Parallel AI agents triage every complaint and draft a policy-grounded reply in English, Hindi or Hinglish; caching cut replies from 2.5 s to ~0.5 s.",
+    stack: ["FastAPI", "React 19", "Turso", "Groq LLaMA 3.3", "Gemini", "RAG"],
+    repo: "https://github.com/RiteshKumar2e/customer-complaint-agent_new",
+    live: "https://riteshkr.online",
+    image: "/projects/Quickfix.png",
+  },
+  {
     title: "SOEIT Achievement Portal",
-    tag: "Featured · Full-stack · RBAC",
+    tag: "Full-stack · RBAC",
     description: "Students upload certificates, faculty verify them and admins see analytics, with a weekly leaderboard and one-click ATS résumé export.",
     stack: ["Node.js", "Express 5", "React 19", "Turso", "JWT"],
     repo: "https://github.com/RiteshKumar2e/SOEIT-Acheivement-portal",
@@ -255,13 +273,18 @@ export const projects = [
     image: "/projects/soeit.png",
   },
   {
-    title: "FormPilot",
-    tag: "Applied NLP · RAG",
-    description: "Upload documents once; a browser extension fills forms on any website from that profile, and you approve every answer.",
-    stack: ["FastAPI", "React 19", "Qdrant", "Groq", "Chrome MV3"],
-    repo: "https://github.com/RiteshKumar2e/Formpilot",
-    live: "https://formpilot-six.vercel.app",
-    image: "/images/project-formpilot.png",
+    title: "Steel Surface Defect Detection",
+    tag: "ML research · NIT Jamshedpur",
+    description: "Three original defect classifiers on NEU-DET and SteelDefectX; the best, SteelSense-BiLSTM, reaches 99.67% ± 0.23. First-author paper under review.",
+    stack: ["PyTorch", "TensorFlow", "OpenCV", "MobileNetV2", "BiLSTM"],
+    repo: "https://github.com/RiteshKumar2e/Steel_Surface_Defect_NEU_DET-DATASET",
+    live: "",
+    stats: [
+      ["99.67%", "NEU-DET, 5 seeds"],
+      ["99.02%", "SteelDefectX"],
+      ["92.95%", "AMFF-CNN macro-F1"],
+      ["118 ms", "CPU inference"],
+    ],
   },
   {
     title: "GURUKUL AI",
@@ -280,6 +303,29 @@ export const projects = [
     repo: "https://github.com/RiteshKumar2e/DIGITAL-DARK-SPOT",
     live: "https://digital-dark-spot-tau.vercel.app",
     image: "/images/project-darkspot.png",
+  },
+  {
+    title: "MobileNetV2 Defect Research",
+    tag: "Computer vision · Reproducible research",
+    description: "Classifies steel defects and shows where they are with Grad-CAM, on two datasets, with every baseline trained on the same frozen split and seed.",
+    stack: ["TensorFlow", "MobileNetV2", "FPN", "Grad-CAM", "YOLO"],
+    repo: "https://github.com/RiteshKumar2e/MobileNetV2",
+    live: "",
+    stats: [
+      ["2", "datasets: NEU-DET + GC10-DET"],
+      ["11", "classification baselines"],
+      ["v8 · 11 · 12", "YOLO detection baselines"],
+      ["Grad-CAM", "defect localization"],
+    ],
+  },
+  {
+    title: "FormPilot",
+    tag: "Applied NLP · RAG",
+    description: "Upload documents once; a browser extension fills forms on any website from that profile, and you approve every answer.",
+    stack: ["FastAPI", "React 19", "Qdrant", "Groq", "Chrome MV3"],
+    repo: "https://github.com/RiteshKumar2e/Formpilot",
+    live: "https://formpilot-six.vercel.app",
+    image: "/images/project-formpilot.png",
   },
 ];
 
@@ -309,9 +355,7 @@ export const journey = [
 
 export const moreRepos = [
   { name: "ArthaNova", note: "Personal finance dashboard with clear charts" },
-  { name: "MobileNetV2 Defect Research", note: "Reproducible CAM localization on two datasets" },
-  { name: "Steel Defect (NEU-DET)", note: "Code behind the AMFF-CNN research" },
-  { name: "QuickFix", note: "The AI complaint system from Selected work" },
+  { name: "This portfolio", note: "React, Three.js and a FastAPI AI representative" },
 ];
 
 export const skills = [

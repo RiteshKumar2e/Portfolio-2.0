@@ -109,20 +109,18 @@ function CaseCard({ c, index }: { c: CaseStudy; index: number }) {
   );
 }
 
-function NovaMock() {
+/** Research projects have no screenshot: show their headline numbers instead. */
+function StatsVisual({ title, stats }: { title: string; stats: string[][] }) {
   return (
-    <div className="nova" aria-hidden="true">
-      <div className="nova__top">
-        <span className="dot" /> # team-chat <em>4 online</em>
-      </div>
-      <div className="nova__msgs">
-        <p className="msg msg--user"><b>Sam</b> can someone recap the launch thread?</p>
-        <p className="msg msg--user"><b>Jo</b> /summarize</p>
-        <p className="msg msg--ai">
-          <b>AI</b> Launch moved to Friday. Testing is done; the export bug is still open (owner: Jo).
-        </p>
-        <p className="msg msg--user"><b>Sam</b> @ai translate that 🔊</p>
-        <p className="msg msg--ai typing"><b>AI</b> <span /><span /><span /></p>
+    <div className="pstats" aria-label={`${title}: key results`}>
+      <span className="pstats__label">Results</span>
+      <div className="pstats__grid">
+        {stats.map(([value, label]) => (
+          <div className="pstats__cell" key={label}>
+            <strong>{value}</strong>
+            <span>{label}</span>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -577,7 +575,7 @@ export default function App() {
           <div className="projects">
             {projects.map((p, i) => (
               <article className={`project ${i === 0 ? "project--feature" : ""}`} key={p.title}>
-                <div className="project__visual">{p.image ? <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" /> : <NovaMock />}</div>
+                <div className="project__visual">{p.image ? <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" /> : <StatsVisual title={p.title} stats={p.stats ?? []} />}</div>
                 <div className="project__body">
                   <span className="eyebrow">{p.tag}</span>
                   <h3>{p.title}</h3>
