@@ -7,12 +7,12 @@ This repository holds three kinds of material, each under different terms.
 1. My code - MIT License
    The AI representative and everything else I wrote myself:
      backend/                       (FastAPI service and profile data)
-     frontend/src/ai/               (chat client, visitor info, chat state, markdown)
-     frontend/src/components/AskAI.tsx
-     frontend/src/components/Achievements.tsx
-     frontend/src/components/SkillsExplorer.tsx
-     frontend/scripts/resume_to_image.py
-     frontend/public/admin.html
+     src/ai/                        (chat client, visitor info, chat state, markdown)
+     src/components/AskAI.tsx
+     src/components/Achievements.tsx
+     src/components/SkillsExplorer.tsx
+     scripts/resume_to_image.py
+     public/admin.html
 
    Permission is hereby granted, free of charge, to any person obtaining a copy
    of this code and associated documentation files, to deal in it without
@@ -30,10 +30,10 @@ This repository holds three kinds of material, each under different terms.
    WITH THE CODE OR THE USE OR OTHER DEALINGS IN IT.
 
 2. My content - all rights reserved
-   My name, photo, résumés (frontend/public/*.pdf and their images),
-   project screenshots, and the text about me (frontend/src/data.ts,
-   frontend/src/skillsData.ts and backend/data/) may not be copied, reused
-   or presented as anyone else's without my written permission.
+   My name, photo, résumés (public/*.pdf and their images), project
+   screenshots, and the text about me (src/data.ts, src/skillsData.ts and
+   backend/data/) may not be copied, reused or presented as anyone else's
+   without my written permission.
 
 3. Site design and frontend code - not covered by this licence
    The 3D desk, page layout and the rest of the frontend are based on the

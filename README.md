@@ -84,32 +84,28 @@ The backend also offers job-description scoring and interview-question generatio
 ## Project structure
 
 ```
-├── frontend/                            # the website (React + Vite)
-│   ├── public/
-│   │   ├── models/night-desk.glb        # the 3D desk scene
-│   │   ├── images/                      # résumé previews, project screenshots, profile photo
-│   │   ├── Ritesh_Kumar_Resume_SDE.pdf
-│   │   └── Ritesh_Kumar_Resume_ML.pdf
-│   ├── src/
-│   │   ├── data.ts                      # all page content: profile, projects, journey, achievements…
-│   │   ├── skillsData.ts                # skills, levels, where each was used, project stories
-│   │   ├── App.tsx                      # page layout and scroll animations
-│   │   ├── scene/DeskScene.tsx          # the 3D desk and the monitor screen
-│   │   ├── components/
-│   │   │   ├── AskAI.tsx                # chat UI
-│   │   │   ├── SkillsExplorer.tsx       # skill tiles and the details pop-up
-│   │   │   ├── Achievements.tsx
-│   │   │   ├── Roadmap.tsx
-│   │   │   ├── ContactDesk.tsx
-│   │   │   └── ResumeBook.tsx
-│   │   └── ai/                          # chat client, streaming, visitor details, markdown renderer
-│   ├── scripts/resume_to_image.py       # turns the résumé PDFs into monitor images
-│   └── package.json
-├── backend/                             # the AI service (FastAPI, has its own README)
-│   ├── app/                             # routes, prompts, LLM failover, question log, moderation
-│   └── data/profile.json                # everything the AI knows about me
-├── README.md
-└── LICENSE
+├── public/
+│   ├── models/night-desk.glb        # the 3D desk scene
+│   ├── images/                      # résumé previews, project screenshots, profile photo
+│   ├── Ritesh_Kumar_Resume_SDE.pdf
+│   └── Ritesh_Kumar_Resume_ML.pdf
+├── src/
+│   ├── data.ts                      # all page content: profile, projects, journey, achievements…
+│   ├── skillsData.ts                # skills, levels, where each was used, project stories
+│   ├── App.tsx                      # page layout and scroll animations
+│   ├── scene/DeskScene.tsx          # the 3D desk and the monitor screen
+│   ├── components/
+│   │   ├── AskAI.tsx                # chat UI
+│   │   ├── SkillsExplorer.tsx       # skill tiles and the details pop-up
+│   │   ├── Achievements.tsx
+│   │   ├── Roadmap.tsx
+│   │   ├── ContactDesk.tsx
+│   │   └── ResumeBook.tsx
+│   └── ai/                          # chat client, streaming, visitor details, markdown renderer
+├── backend/                         # FastAPI service (has its own README)
+│   ├── app/                         # routes, prompts, LLM failover, question log, moderation
+│   └── data/profile.json            # everything the AI knows about me
+└── scripts/resume_to_image.py       # turns the résumé PDFs into monitor images
 ```
 
 ---
@@ -121,7 +117,6 @@ The backend also offers job-description scoring and interview-question generatio
 ### Frontend
 
 ```bash
-cd frontend
 npm install
 npm run dev          # opens http://localhost:3000
 ```
@@ -139,11 +134,9 @@ copy .env.example .env            # macOS/Linux: cp .env.example .env, then add 
 uvicorn app.main:app --reload --port 8000
 ```
 
-Then point the frontend at it: create `frontend/.env` with `VITE_AI_API_URL=http://localhost:8000` and restart `npm run dev`. Health check: `http://localhost:8000/api/health`. API docs: `/docs`.
+Then point the frontend at it: create `.env` in the project folder with `VITE_AI_API_URL=http://localhost:8000` and restart `npm run dev`. Health check: `http://localhost:8000/api/health`. API docs: `/docs`.
 
 ### Other commands
-
-Run these inside `frontend/`.
 
 | Command | What it does |
 | --- | --- |
@@ -157,10 +150,10 @@ Run these inside `frontend/`.
 
 | To change… | Edit |
 | --- | --- |
-| Text, projects, journey, achievements, papers, links | [`frontend/src/data.ts`](frontend/src/data.ts) |
-| Skills, comfort levels, where each skill was used | [`frontend/src/skillsData.ts`](frontend/src/skillsData.ts) |
+| Text, projects, journey, achievements, papers, links | [`src/data.ts`](src/data.ts) |
+| Skills, comfort levels, where each skill was used | [`src/skillsData.ts`](src/skillsData.ts) |
 | What the AI knows | [`backend/data/profile.json`](backend/data/profile.json), validated at startup, so a mistake fails loudly |
-| A résumé | Replace the PDF in `frontend/public/`, then run `python scripts/resume_to_image.py` inside `frontend/` to refresh the monitor image |
+| A résumé | Replace the PDF in `public/`, then run `python scripts/resume_to_image.py` to refresh the monitor image |
 
 Keep `data.ts` and `profile.json` in step, so the page and the AI tell the same story.
 
@@ -168,7 +161,7 @@ Keep `data.ts` and `profile.json` in step, so the page and the AI tell the same 
 
 ## Deployment
 
-**Frontend (Vercel).** Import the repo, set **Root Directory** to `frontend` and use the **Vite** preset: build command `npm run build`, output folder `dist`. Set `VITE_AI_API_URL` only if you use your own backend.
+**Frontend (Vercel).** Import the repo with the **Vite** preset: build command `npm run build`, output folder `dist`. Set `VITE_AI_API_URL` only if you use your own backend.
 
 **Backend (Render).** Create a web service with root directory `backend`:
 

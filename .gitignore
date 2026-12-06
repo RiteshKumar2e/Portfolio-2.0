@@ -1,18 +1,43 @@
-# Each app has its own .gitignore: frontend/.gitignore and backend/.gitignore.
-# These root rules are a safety net so secrets and visitor data are never committed.
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Environment secrets — NEVER commit these (they hold the Groq API key)
 .env
 .env.*
 !.env.example
+
+# Python backend
+backend/.venv
+backend/.deps
+
+# Visitors' questions and their contact details — never commit this
+backend/data/chat_log.jsonl
 **/chat_log.jsonl
 **/chat_log.meta.json
-node_modules
-.vite
+**/__pycache__/
+*.py[cod]
 
-# Editors and OS
+# Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
-# Personal files
+.vercel
 my-files

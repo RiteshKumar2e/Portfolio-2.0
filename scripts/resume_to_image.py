@@ -1,6 +1,6 @@
 """Render page 1 of each résumé PDF into the image shown on the desk monitor.
 
-Run from the frontend folder:  python scripts/resume_to_image.py
+Run from the project folder:  python scripts/resume_to_image.py
 Needs:  pip install pymupdf
 """
 import pymupdf
