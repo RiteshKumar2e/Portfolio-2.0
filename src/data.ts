@@ -374,7 +374,7 @@ export const achievements: { year: string; title: string; text: string; link: st
   { year: "2026", title: "AutonomousHacks '26: Offline Finalist", text: "Selected from 2,000+ participants for the Agentic AI track finale, organised by GDG Gandhinagar.", link: "" },
   { year: "2026", title: "AI Quiz Off 2026: Rank 11", text: "Ranked 11th of 3,410 ranked participants (16,500+ registrations from 34+ countries), by Devengers.", link: "", feature: true },
   { year: "2025", title: "IBM Hackathon 2025: National Finalist", text: "Qualified through the IBM HackerRank challenge for a 24-hour national round.", link: "" },
-  { year: "2026", title: "Hack in Hills '26: Top 500", text: "Among the top 500 participants of the national-level hackathon powered by TinyFish, 20–21 Nov 2026.", link: "" },
+  { year: "2026", title: "Hack in Hills '26: Top 500 Teams", text: "Shortlisted in the top 500 teams from 10,000+ registered developers and thousands of PPT submissions. National-level, powered by TinyFish, 20–21 Nov 2026.", link: "" },
   { year: "2025 & 2026", title: "Naukri Campus Young Turks: 98.61 & 97.01 percentile", text: "Certificates of Merit in India's largest skill contest: 98.61 percentile in 2025, 97.01 percentile in 2026 (presented by HCLTech).", link: "" },
   { year: "", title: "CodeFest, Arka Jain University: 2nd place", text: "Runner-up in the Engineering Day coding competition.", link: "" },
   { year: "NPTEL", title: "NPTEL: Database Management Systems", text: "Earned the NPTEL certificate in Database Management Systems through the NPTEL online learning platform.", link: "" },
