@@ -370,6 +370,7 @@ export const skills = [
 /** Achievements section: hackathons and awards. */
 export const achievements: { year: string; title: string; text: string; link: string; feature?: boolean }[] = [
   { year: "2026", title: "Shinchan Online Hackathon 2026: Rank 8 (Top 10)", text: "My project Digital Dark Spot placed 8th in the 24-hour Shinchan Online Hackathon by Devengers on Unstop, with Top 50 recognition.", link: "https://digital-dark-spot-tau.vercel.app", feature: true },
+  { year: "2026", title: "ACE Builders Global Hackathon 2026: Top 20 Finalist", text: "Top 20 from 1,000+ project submissions and 10,000+ registrations with GURUKUL AI, organised by Codebenders.", link: "https://gurukul-ai.vercel.app" },
   { year: "2026", title: "AutonomousHacks '26: Offline Finalist", text: "Selected from 2,000+ participants for the Agentic AI track finale, organised by GDG Gandhinagar.", link: "" },
   { year: "2026", title: "AI Quiz Off 2026: Rank 11", text: "Ranked 11th of 3,410 ranked participants (16,500+ registrations from 34+ countries), by Devengers.", link: "", feature: true },
   { year: "2025", title: "IBM Hackathon 2025: National Finalist", text: "Qualified through the IBM HackerRank challenge for a 24-hour national round.", link: "" },
