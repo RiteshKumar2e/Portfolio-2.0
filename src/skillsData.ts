@@ -69,7 +69,7 @@ export const projectDetails: Record<string, ProjectStory> = {
       { title: "Testing it honestly", text: "I compared 6 versions of the design across 3 random seeds, so the results reflect the architecture, not luck." },
       { title: "Model 2 — TinySteelLLM", text: "A different idea: describe each image with ~30 hand-measured features (edges, texture, frequency, region stats) written as short text, then classify that text with a small Transformer I trained from scratch — no pretrained weights, no outside APIs." },
       { title: "Model 3 — SteelSense-BiLSTM", text: "I scaled that idea to 92 features and a 1.75-million-parameter BiLSTM. It scored 99.67% ± 0.23 on NEU-DET and 99.02% ± 0.40 on SteelDefectX across 5 seeds, and beat XGBoost, Random Forest, SVM, MobileNetV3, and ShuffleNetV2." },
-      { title: "Where it stands", text: "The work is written up as a first-author paper under review at Discover Computing (Springer Nature)." },
+      { title: "Where it stands", text: "The work is a first-author paper accepted for publication in Discover Computing (Springer Nature, SCIE-indexed), 2026." },
     ],
   },
   "GURUKUL AI": {

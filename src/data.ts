@@ -53,7 +53,7 @@ export const copy = {
   headline: "I build AI models and the web platforms that ship them.",
   work: {
     heading: "Three problems I owned end to end.",
-    intro: "My flagship builds: an AI support system, a live platform with real users and a research model with a paper under review.",
+    intro: "My flagship builds: an AI support system, a live platform with real users and a research model with an accepted first-author paper.",
   },
   projects: {
     heading: "More things I've shipped.",
@@ -172,7 +172,7 @@ export const caseStudies: CaseStudy[] = [
     id: "steel",
     tag: "ML research · Computer vision",
     title: "Spotting steel defects with 99.67% accuracy.",
-    summary: "Three original steel-defect classifiers at NIT Jamshedpur; first-author paper under review at Springer Nature.",
+    summary: "Three original steel-defect classifiers at NIT Jamshedpur; first-author paper accepted in Discover Computing (Springer Nature, SCIE-indexed).",
     problem: "Manual quality control on steel surfaces is slow, costly and inconsistent at spotting fine defects on a production line.",
     approach: [
       "AMFF-CNN: a 3.4M-parameter MobileNetV2 + FPN with channel/spatial attention",
@@ -208,7 +208,7 @@ export const experience = [
       "AMFF-CNN: 92.95% macro-F1, 118 ms CPU inference",
       "SteelSense-BiLSTM: 99.67% ± 0.23 on NEU-DET over 5 seeds",
       "TinySteelLLM: a Transformer trained from scratch",
-      "First-author paper under review (Springer Nature)",
+      "First-author paper accepted for publication (Springer Nature, SCIE)",
     ],
   },
   {
@@ -249,7 +249,7 @@ export const projects = [
   {
     title: "Steel Surface Defect Detection",
     tag: "Featured · ML research · NIT Jamshedpur",
-    description: "Three original defect classifiers on NEU-DET and SteelDefectX; the best, SteelSense-BiLSTM, reaches 99.67% ± 0.23. First-author paper under review.",
+    description: "Three original defect classifiers on NEU-DET and SteelDefectX; the best, SteelSense-BiLSTM, reaches 99.67% ± 0.23. First-author paper accepted for publication.",
     stack: ["PyTorch", "TensorFlow", "OpenCV", "MobileNetV2", "BiLSTM"],
     repo: "https://github.com/RiteshKumar2e/Steel_Surface_Defect_NEU_DET-DATASET",
     live: "",
@@ -383,7 +383,7 @@ export const achievements: { year: string; title: string; text: string; link: st
 
 /** Research papers. */
 export const publications = [
-  { title: "SteelSense: A BiLSTM-Based Feature Prompt Learning Framework for Steel Surface Defect Classification with Auxiliary Localization", venue: "Discover Computing, Springer Nature", role: "First author", status: "Under peer review" },
+  { title: "SteelSense: A BiLSTM-Based Feature Prompt Learning Framework for Steel Surface Defect Classification with Auxiliary Localization", venue: "Discover Computing, Springer Nature (SCIE-indexed)", role: "First author", status: "Accepted for publication" },
   { title: "SDF-YOLO: Residual Integration of Spatial Context into a Pretrained Detector for Steel Surface Defect Detection", venue: "SN Computer Science, Springer Nature", role: "Co-author", status: "Under review" },
   { title: "Risk-Controlled Selective Inspection for Steel Surface Defect Detection Across Multiple Datasets", venue: "IJCIS, Springer Nature", role: "Co-author", status: "Under review" },
   { title: "A Local Feature-Prompt Transformer Framework for Steel Surface Defect Classification & Localization using LLM-Based Steel Surface Defect Detection", venue: "MAI-2026, SVNIT Surat (Sep 2026)", role: "Co-author", status: "Presented" },

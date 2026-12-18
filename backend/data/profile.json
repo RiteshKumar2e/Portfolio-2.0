@@ -225,7 +225,7 @@
         "Built Python data processing pipelines for 3,431 images across 2 datasets, extracting 92 handcrafted OpenCV descriptors and converting them into about 94 tokens for lightweight models.",
         "AMFF-CNN (MobileNetV2 + FPN): designed a 3.4M-parameter CNN that fuses multi-scale FPN features using channel/spatial attention and learned cross-scale weights; 92.95% macro-F1 on a leakage-free held-out split, Grad-CAM weak localization, 118 ms CPU inference; 6-variant ablation across 3 seeds (TensorFlow).",
         "TinySteelLLM (Transformer, from scratch): converted ~30 handcrafted OpenCV descriptors (edges, GLCM texture, FFT, region stats) into short text prompts and classified them with a 2-layer, 4-head Transformer encoder trained from random initialization — no pretrained weights or external APIs (PyTorch).",
-        "SteelSense-BiLSTM: scaled this to 92 descriptors tokenized into ~94 tokens and a 2-layer BiLSTM with attention/max/mean pooling (1.75M parameters); 99.67% ± 0.23 on NEU-DET and 99.02% ± 0.40 on SteelDefectX (5 seeds), benchmarked against XGBoost, Random Forest, SVM, MobileNetV3 and ShuffleNetV2; first-author paper under review."
+        "SteelSense-BiLSTM: scaled this to 92 descriptors tokenized into ~94 tokens and a 2-layer BiLSTM with attention/max/mean pooling (1.75M parameters); 99.67% ± 0.23 on NEU-DET and 99.02% ± 0.40 on SteelDefectX (5 seeds), benchmarked against XGBoost, Random Forest, SVM, MobileNetV3 and ShuffleNetV2; first-author paper accepted for publication in Discover Computing (Springer Nature, SCIE-indexed)."
       ],
       "stack": [
         "Python",
@@ -325,7 +325,7 @@
   "project_guidance": {
     "note": "How to talk about the projects. This is framing, not extra facts — every claim must still come from the project entries themselves.",
     "tiers": {
-      "flagship": "The three strongest, each for a different reason: QuickFix (distributed AI systems engineering), Community AI Platform (full-stack product with real users), Steel Surface Defect Detection (ML research with a paper under review).",
+      "flagship": "The three strongest, each for a different reason: QuickFix (distributed AI systems engineering), Community AI Platform (full-stack product with real users), Steel Surface Defect Detection (ML research with an accepted first-author paper).",
       "substantial": "Real, shipped applications that show breadth: SOEIT Student Achievement Portal, FormPilot, GURUKUL AI, Digital Dark Spot, ArthaNova, 3D Interactive Portfolio.",
       "supporting": "Focused research work that shows ML depth: MobileNetV2 Defect Research (the reproducible CAM-localization pipeline behind the steel-defect work)."
     },
@@ -444,9 +444,9 @@
     {
       "name": "Steel Surface Defect Detection (AMFF-CNN)",
       "tier": "flagship",
-      "status": "Ongoing research at NIT Jamshedpur; first-author paper (SteelSense-BiLSTM) under review at Discover Computing (Springer Nature)",
+      "status": "Ongoing research at NIT Jamshedpur; first-author paper (SteelSense-BiLSTM) accepted for publication in Discover Computing (Springer Nature, SCIE-indexed), 2026",
       "best_for": "Machine learning, computer vision, research roles, edge deployment",
-      "why_it_stands_out": "The research project: three original models on NEU-DET and SteelDefectX, with the best (SteelSense-BiLSTM) reaching 99.67% ± 0.23 on NEU-DET and 99.02% ± 0.40 on SteelDefectX, and a first-author paper under review.",
+      "why_it_stands_out": "The research project: three original models on NEU-DET and SteelDefectX, with the best (SteelSense-BiLSTM) reaching 99.67% ± 0.23 on NEU-DET and 99.02% ± 0.40 on SteelDefectX, and a first-author paper accepted for publication.",
       "hardest_part": "Getting results that hold up — a leakage-free held-out split, ablations across multiple seeds, and benchmarks against strong classical and CNN baselines rather than a single lucky run.",
       "key_decisions": [
         "AMFF-CNN: a compact 3.4M-parameter MobileNetV2 + FPN network with channel/spatial attention and learned cross-scale weights, evaluated on a leakage-free held-out split.",
@@ -467,7 +467,7 @@
         "99.67% ± 0.23 on NEU-DET (5 seeds)",
         "99.02% ± 0.40 on SteelDefectX (5 seeds)",
         "92.95% macro-F1 for AMFF-CNN",
-        "First-author paper under review"
+        "First-author paper accepted for publication (Discover Computing, Springer Nature, SCIE-indexed)"
       ],
       "stack": [
         "Python",
@@ -786,9 +786,9 @@
       "title": "SteelSense: A BiLSTM-Based Feature Prompt Learning Framework for Steel Surface Defect Classification with Auxiliary Localization",
       "authors": "Ritesh Kumar (first author), K. K. Singh",
       "type": "Journal",
-      "venue": "Discover Computing, Springer Nature",
+      "venue": "Discover Computing, Springer Nature (SCIE-indexed journal)",
       "year": "2026",
-      "status": "Under peer review"
+      "status": "Accepted for publication"
     },
     {
       "title": "SDF-YOLO: Residual Integration of Spatial Context into a Pretrained Detector for Steel Surface Defect Detection",
