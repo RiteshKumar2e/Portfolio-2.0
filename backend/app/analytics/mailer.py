@@ -17,7 +17,8 @@ import ssl
 import time
 from dataclasses import dataclass
 from email.message import EmailMessage
-from email.utils import formataddr, make_msgid
+import re
+from email.utils import formataddr, make_msgid, parseaddr
 
 from ..config import Settings
 
@@ -33,6 +34,9 @@ _TRANSIENT = (
     ConnectionError,
     OSError,
 )
+
+
+_ADDRESS = re.compile(r"[^@\s<>]+@[^@\s<>]+\.[A-Za-z]{2,}")
 
 
 @dataclass
@@ -104,13 +108,30 @@ class SMTPMailer:
                                 ("VISITOR_ALERT_EMAIL", s.visitor_alert_email)) if not v]
         return "SMTP is not configured: set " + ", ".join(names) if names else ""
 
+    def sender(self) -> str:
+        """The From address. SMTP_FROM_EMAIL may be a bare address or 'Name <address>'.
+        If it is not a deliverable address (no real domain, e.g. @localhost), the
+        SMTP login is used instead: Gmail and most providers drop or spam-folder
+        mail whose From domain cannot exist, even after accepting it."""
+        s = self.settings
+        _, address = parseaddr(s.smtp_from_email)
+        domain = address.rpartition("@")[2].lower()
+        if not _ADDRESS.fullmatch(address) or domain in ("localhost", "localdomain") or domain.endswith(".local"):
+            fallback = parseaddr(s.smtp_username)[1]
+            if _ADDRESS.fullmatch(fallback):
+                if address != fallback:
+                    logger.warning("SMTP_FROM_EMAIL is not a usable address; sending from the SMTP login instead")
+                address = fallback
+        return address
+
     def message(self, subject: str, html: str, text: str) -> EmailMessage:
         s = self.settings
+        sender = self.sender()
         message = EmailMessage()
         message["Subject"] = subject
-        message["From"] = formataddr(("Portfolio Analytics", s.smtp_from_email))
-        message["To"] = s.visitor_alert_email
-        message["Message-ID"] = make_msgid(domain=s.smtp_from_email.split("@")[-1] or None)
+        message["From"] = formataddr(("Portfolio Analytics", sender))
+        message["To"] = parseaddr(s.visitor_alert_email)[1] or s.visitor_alert_email
+        message["Message-ID"] = make_msgid(domain=sender.rpartition("@")[2] or None)
         message.set_content(text)
         message.add_alternative(html, subtype="html")
         return message

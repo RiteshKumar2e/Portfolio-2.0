@@ -198,6 +198,14 @@
       if (response.ok) return response.json();
       return response.json().catch(function () { return {}; }).then(function (body) {
         var detail = typeof body.detail === 'string' ? body.detail : 'Request failed (' + response.status + ').';
+        if (response.status === 401) {
+          // A token saved from an older backend would otherwise be re-sent on every load.
+          try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) { /* private mode */ }
+          detail = state.api + ' rejected this token. Enter the ADMIN_TOKEN value set on that backend ' +
+            '(Vercel → backend project → Settings → Environment Variables), then click Unlock again.';
+        } else if (response.status === 404) {
+          detail = state.api + ' has no ' + path.split('?')[0] + '. Check the backend URL under "Backend".';
+        }
         throw new Error(detail);
       });
     });

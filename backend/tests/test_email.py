@@ -295,3 +295,19 @@ def test_neutral_endpoint_alias_works(app_env):
         headers={"content-type": "text/plain;charset=UTF-8", "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"},
     )
     assert r.status_code == 204 and len(sent_messages()) == 1
+
+
+def test_unusable_from_address_falls_back_to_the_smtp_login(app_env, monkeypatch):
+    _, _, st = app_env
+    monkeypatch.setattr(st.settings, "smtp_from_email", "Portoflio <someone@localhost>")
+    message = SMTPMailer(st.settings).message("S", "<p>x</p>", "x")
+    assert message["From"] == "Portfolio Analytics <mailer@test.local>"
+    assert "localhost" not in message["Message-ID"]
+
+
+def test_named_from_address_is_kept_when_valid(app_env, monkeypatch):
+    _, _, st = app_env
+    monkeypatch.setattr(st.settings, "smtp_from_email", "Portfolio <alerts@example.com>")
+    message = SMTPMailer(st.settings).message("S", "<p>x</p>", "x")
+    assert message["From"] == "Portfolio Analytics <alerts@example.com>"
+    assert message["Message-ID"].endswith("@example.com>")
