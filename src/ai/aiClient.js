@@ -6,11 +6,11 @@
  */
 
 // The deployed backend is the default for every environment — local dev at
-// localhost:3000 and production at riteshkr.info both talk to Render, so no
+// localhost:3000 and production at riteshkr.info both talk to the Vercel backend, so no
 // local Python process is needed. Override with VITE_AI_API_URL to point at a
 // backend running on your own machine.
 const API_BASE = (
-    import.meta.env.VITE_AI_API_URL || 'https://portfolio-q17g.onrender.com'
+    import.meta.env.VITE_AI_API_URL || 'https://portfolio-20-backend-ten.vercel.app'
 ).replace(/\/$/, '');
 
 export const AI_API_BASE = API_BASE;
