@@ -29,10 +29,6 @@ logger = logging.getLogger("ai-portfolio.analytics.store")
 
 IST_OFFSET = 19800  # seconds; every "day" in the dashboard is an Indian day
 
-# Alert bits kept on each session so a visit is announced at most once.
-ALERT_VISIT = 1
-ALERT_RESUME = 2
-
 # Event types the tracker may send. Anything else is dropped.
 INTERACTIONS = {
     "resume_download",
@@ -44,11 +40,19 @@ INTERACTIONS = {
     "contact",
     "chat_open",
     "engage",
+    "nav_click",
+    "button_click",
 }
-EVENT_TYPES = {"pageview", "heartbeat", "end"} | INTERACTIONS
+# Stored with the events but not counted as interactions (bounce rate stays honest).
+MARKERS = {"visit"}
+EVENT_TYPES = {"pageview", "heartbeat", "end"} | INTERACTIONS | MARKERS
+# Clicks that get their own email. Passive ones (a project card scrolled past) do not.
+EMAIL_CLICKS = INTERACTIONS - {"project_view", "engage"}
+NAV_TYPES = {"navigate", "reload", "back_forward", "prerender", "restore"}
 
 MAX_EVENTS_PER_SESSION = 3000
 _ID = re.compile(r"^[vs]-[A-Za-z0-9]{8,32}$")
+_EVENT_ID = re.compile(r"^e-[A-Za-z0-9]{8,32}$")
 
 
 # -- payload ----------------------------------------------------------------
@@ -58,14 +62,20 @@ class TrackEvent(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     type: str
+    # Random id from the browser: a beacon sent twice is stored and emailed once.
+    id: str = ""
     # How long ago the browser recorded it, so a batch flushed late keeps its order.
     age_ms: int = 0
     page: str = ""
     title: str = ""
     label: str = ""
     target: str = ""
+    text: str = ""  # visible text of what was clicked
+    el: str = ""  # element type: link, button, menu, card, ...
+    prev: str = ""  # the section the visitor was on before
+    nav: str = ""  # page load type: navigate, reload, back_forward
 
-    @field_validator("type", "page", "title", "label", "target", mode="before")
+    @field_validator("type", "id", "page", "title", "label", "target", "text", "el", "prev", "nav", mode="before")
     @classmethod
     def _bounded(cls, value: object) -> str:
         # Over-long values are cut, not rejected: one odd page title must not
@@ -105,7 +115,8 @@ class TrackBatch(BaseModel):
 class IngestResult:
     stored: bool
     session: dict[str, Any] = field(default_factory=dict)
-    alerts: list[str] = field(default_factory=list)
+    # One entry per event that deserves its own email: {"kind", "key", "event"}.
+    notices: list[dict[str, Any]] = field(default_factory=list)
 
 
 def _target(raw: str) -> str:
@@ -162,32 +173,40 @@ class AnalyticsStore:
             if kind not in EVENT_TYPES:
                 continue
             age = min(max(int(event.age_ms or 0), 0), 15 * 60 * 1000) // 1000
+            nav = clean(event.nav, 20).lower()
             events.append(
                 {
                     "type": kind,
+                    "id": event.id if _EVENT_ID.match(event.id or "") else "",
                     "ts": now - age,
                     "page": normalise_page(event.page) if event.page else "",
                     "title": clean(event.title, 120),
                     "label": clean(event.label, 120),
                     "target": _target(event.target) if event.target else "",
+                    "text": clean(event.text, 120),
+                    "element": clean(event.el, 40).lower(),
+                    "prev_page": normalise_page(event.prev) if event.prev else "",
+                    "nav": nav if nav in NAV_TYPES else "",
                 }
             )
         if not events:
             return IngestResult(stored=False)
 
-        existing, visitor = self._run(
+        existing, visitor, seen = self._run(
             [
                 ("SELECT * FROM analytics_sessions WHERE session_id = ?", (batch.s,)),
                 ("SELECT sessions FROM analytics_visitors WHERE visitor_id = ?", (batch.v,)),
+                ("SELECT DISTINCT page FROM analytics_pageviews WHERE session_id = ?", (batch.s,)),
             ]
         )
+        seen_pages = {row["page"] for row in seen}
         session = existing[0] if existing else None
         if session and session["visitor_id"] != batch.v:
             return IngestResult(stored=False)  # someone replaying another browser's id
 
         over_cap = bool(session) and session["events"] + session["page_views"] >= MAX_EVENTS_PER_SESSION
         last_page = session["current_page"] if session else ""
-        pageviews, interactions = [], []
+        pageviews, interactions, markers = [], [], []
         for event in events:
             if event["type"] == "pageview" and event["page"]:
                 if event["page"] != last_page:  # a re-render is not a new view
@@ -195,8 +214,10 @@ class AnalyticsStore:
                     last_page = event["page"]
             elif event["type"] in INTERACTIONS:
                 interactions.append(event)
+            elif event["type"] in MARKERS:
+                markers.append(event)
         if over_cap:
-            pageviews, interactions = [], []
+            pageviews, interactions, markers = [], [], []
 
         first_ts = min(event["ts"] for event in events)
         last_ts = max(event["ts"] for event in events)
@@ -234,6 +255,7 @@ class AnalyticsStore:
                 "events": len(interactions),
                 "alert_state": 0,
             }
+            new_session = True
             columns = list(session)
             writes.append(
                 (
@@ -250,6 +272,7 @@ class AnalyticsStore:
                 )
             )
         else:
+            new_session = False
             last_seen = max(session["last_seen_at"], last_ts)
             session.update(
                 last_seen_at=last_seen,
@@ -290,73 +313,129 @@ class AnalyticsStore:
                     (batch.s, batch.v, pv["ts"], pv["page"], pv["title"]),
                 )
             )
-        for ev in interactions:
+        for ev in interactions + markers:
             writes.append(
                 (
-                    "INSERT INTO analytics_events (session_id, visitor_id, ts, type, label, target, page) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                    (batch.s, batch.v, ev["ts"], ev["type"], ev["label"], ev["target"], ev["page"]),
+                    "INSERT OR IGNORE INTO analytics_events "
+                    "(session_id, visitor_id, ts, type, label, target, page, event_id, element, prev_page, nav) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        batch.s, batch.v, ev["ts"], ev["type"], ev["label"], ev["target"], ev["page"],
+                        ev["id"] or None, ev["element"], ev["prev_page"], ev["nav"],
+                    ),
                 )
             )
         self._run(writes)
+        session["new_session"] = new_session
+        return IngestResult(stored=True, session=session, notices=self._notices(batch.s, events, seen_pages, alerts_enabled))
 
-        # Which emails this batch may trigger; the notifier dedupes for real.
-        alerts: list[str] = []
-        state = session.get("alert_state") or 0
-        engaged = session["duration_s"] >= 20 or session["page_views"] >= 2 or session["events"] >= 1
-        if engaged and not state & ALERT_VISIT:
-            kind = "returning" if session["is_returning"] else "new"
-            if kind in alerts_enabled:
-                alerts.append(kind)
-        if (
-            "resume" in alerts_enabled
-            and not state & ALERT_RESUME
-            and any(ev["type"] == "resume_download" for ev in interactions)
-        ):
-            alerts.append("resume")
-        return IngestResult(stored=True, session=session, alerts=alerts)
+    @staticmethod
+    def _notices(
+        session_id: str, events: list[dict[str, Any]], seen_pages: set[str], enabled: tuple[str, ...]
+    ) -> list[dict[str, Any]]:
+        """Every event in this batch that gets its own email, in order.
 
-    def mark_alerted(self, session_id: str, bits: int) -> None:
-        self._run(
-            [("UPDATE analytics_sessions SET alert_state = alert_state | ? WHERE session_id = ?", (bits, session_id))]
-        )
+        The dedupe key is what makes it exactly-once: the email log has a
+        UNIQUE index on it, so a beacon delivered twice, or two serverless
+        instances racing, still produce one email.
+        """
+        if "off" in enabled:
+            return []
+        notices: list[dict[str, Any]] = []
+        landing = {ev["page"] for ev in events if ev["type"] == "visit"}
+        for ev in events:
+            fallback = f"{session_id}:{ev['ts']}:{ev['type']}:{ev['label'] or ev['page']}"
+            if ev["type"] == "visit" and "visit" in enabled:
+                notices.append({"kind": "visit", "key": f"event:{ev['id'] or fallback}", "event": ev})
+            elif ev["type"] == "pageview" and "section" in enabled and ev["page"]:
+                # First view of a section in this visit; the landing section is
+                # already covered by the visit email.
+                if ev["page"] in seen_pages or ev["page"] in landing:
+                    seen_pages.add(ev["page"])
+                    continue
+                seen_pages.add(ev["page"])
+                notices.append({"kind": "section", "key": f"section:{session_id}:{ev['page']}", "event": ev})
+            elif ev["type"] in EMAIL_CLICKS and "click" in enabled:
+                notices.append({"kind": "click", "key": f"event:{ev['id'] or fallback}", "event": ev})
+        return notices
 
     # -- email log -------------------------------------------------------------
 
-    def claim_email(self, dedupe_key: str, kind: str, subject: str, session_id: str = "") -> Optional[int]:
-        """Reserve a notification. None if this key was already sent (or queued)."""
+    def claim_email(
+        self, dedupe_key: str, kind: str, subject: str, session_id: str = "", body: str = "", event_id: str = ""
+    ) -> Optional[int]:
+        """Reserve a notification as 'pending'. None if this key was already claimed.
+
+        `body` (JSON of the rendered email) is kept until the email is sent, so a
+        failed send can be retried later without the original request.
+        """
         rows = self._run(
             [
                 (
-                    "INSERT INTO analytics_email_log (dedupe_key, kind, subject, status, session_id, created_at) "
-                    "VALUES (?, ?, ?, 'pending', ?, ?) ON CONFLICT(dedupe_key) DO NOTHING RETURNING id",
-                    (dedupe_key, kind, subject[:200], session_id, int(time.time())),
+                    "INSERT INTO analytics_email_log "
+                    "(dedupe_key, kind, subject, status, session_id, created_at, body, event_id) "
+                    "VALUES (?, ?, ?, 'pending', ?, ?, ?, ?) ON CONFLICT(dedupe_key) DO NOTHING RETURNING id",
+                    (dedupe_key, kind, subject[:200], session_id, int(time.time()), body, event_id),
                 )
             ]
         )[0]
         return rows[0]["id"] if rows else None
 
     def finish_email(self, email_id: int, status: str, attempts: int, error: str = "") -> None:
+        """Record the outcome. The stored body is dropped once it is no longer needed."""
+        keep_body = status == "failed"
         self._run(
             [
                 (
-                    "UPDATE analytics_email_log SET status = ?, attempts = ?, error = ?, sent_at = ? WHERE id = ?",
+                    "UPDATE analytics_email_log SET status = ?, attempts = ?, error = ?, sent_at = ?"
+                    + ("" if keep_body else ", body = ''")
+                    + " WHERE id = ?",
                     (status, attempts, error[:500], int(time.time()) if status == "sent" else None, email_id),
                 )
             ]
         )
 
-    def alerts_sent_since(self, since: int) -> int:
-        rows = self._run(
+    def alerts_sent_since(self, since: int, session_id: str = "") -> int:
+        """Event emails sent (or being sent) since `since`, overall or for one visit."""
+        sql = (
+            "SELECT COUNT(*) AS n FROM analytics_email_log "
+            "WHERE kind IN ('visit', 'section', 'click') AND status IN ('sent', 'pending') AND created_at >= ?"
+        )
+        args: tuple = (since,)
+        if session_id:
+            sql += " AND session_id = ?"
+            args += (session_id,)
+        rows = self._run([(sql, args)])[0]
+        return rows[0]["n"] if rows else 0
+
+    def retryable_emails(self, max_attempts: int, now: Optional[int] = None, limit: int = 5) -> list[dict[str, Any]]:
+        """Failed sends with attempts left, and 'pending' ones abandoned by a
+        crashed or timed-out function (older than two minutes)."""
+        now = int(now or time.time())
+        return self._run(
             [
                 (
-                    "SELECT COUNT(*) AS n FROM analytics_email_log "
-                    "WHERE kind IN ('new', 'returning', 'resume') AND status = 'sent' AND created_at >= ?",
-                    (since,),
+                    "SELECT id, kind, subject, attempts, body FROM analytics_email_log "
+                    "WHERE body != '' AND attempts < ? AND created_at >= ? AND "
+                    "(status = 'failed' OR (status = 'pending' AND created_at < ?)) "
+                    "ORDER BY id LIMIT ?",
+                    (max_attempts, now - 86400, now - 120, limit),
                 )
             ]
         )[0]
-        return rows[0]["n"] if rows else 0
+
+    def lease_email(self, email_id: int) -> bool:
+        """Take a retryable email for this worker; False if another one got it first."""
+        rows = self._run(
+            [
+                (
+                    "UPDATE analytics_email_log SET status = 'retrying' "
+                    "WHERE id = ? AND status IN ('failed', 'pending') RETURNING id",
+                    (email_id,),
+                )
+            ]
+        )[0]
+        return bool(rows)
 
     def email_log(self, limit: int = 20) -> list[dict[str, Any]]:
         return self._run(
@@ -628,8 +707,6 @@ __all__ = [
     "TrackBatch",
     "TrackEvent",
     "IngestResult",
-    "ALERT_VISIT",
-    "ALERT_RESUME",
     "ist_day_bounds",
     "_ist_day",
 ]

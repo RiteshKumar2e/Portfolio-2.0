@@ -1,25 +1,33 @@
-"""Which visits deserve an email, the email bodies, and the daily summary.
+"""Real-time event emails, the daily summary, and email retries.
 
-Anti-spam, in layers:
-  * a session announces itself at most once (alert bits on the session row);
-  * every email has a dedupe key with a UNIQUE index in analytics_email_log,
-    so two serverless instances racing on the same visit send one email:
-      new:<visitor>                 a visitor's first engaged visit, ever
-      returning:<visitor>:<day>     at most one per returning visitor per day
-      resume:<visitor>:<day>        at most one résumé alert per visitor per day
-      summary:<day>                 one daily summary per day
-  * a global hourly ceiling (ANALYTICS_ALERT_MAX_PER_HOUR); alerts beyond it are
-    logged as "suppressed" and show up in the daily summary instead.
+Every page load, first view of a section, and meaningful click gets its own
+email, sent while the tracking request is still open (no background task that
+a serverless platform could freeze). The flow for each one:
+
+  1. claim a row in analytics_email_log as 'pending' under a dedupe key with a
+     UNIQUE index, so a beacon delivered twice, or two instances racing, send
+     one email:
+        event:<event id>            a page load or a click
+        section:<session>:<page>    first view of a section in a visit
+        summary:<day>               one daily summary per day
+  2. send it over SMTP (one connection for the whole batch);
+  3. record what happened: 'sent' only once the SMTP server accepted it,
+     'failed' (temporary, retried later with the stored body), 'error'
+     (permanent: fix the setting named in the error), or 'rate_limited'
+     (a flood guard tripped; the reason is in the row, nothing is dropped
+     silently).
 """
 
 import html
+import json
 import logging
 import time
 from typing import Any, Optional
+from urllib.parse import urlsplit
 
 from ..config import Settings
 from .mailer import SendResult, SMTPMailer
-from .store import ALERT_RESUME, ALERT_VISIT, IST_OFFSET, AnalyticsStore, IngestResult, _ist_day, ist_day_bounds
+from .store import IST_OFFSET, AnalyticsStore, IngestResult, _ist_day, ist_day_bounds
 
 logger = logging.getLogger("ai-portfolio.analytics.notify")
 
@@ -46,6 +54,47 @@ EVENT_LABELS = {
 }
 
 
+UNAVAILABLE = "unavailable"
+
+SECTION_NAMES = {
+    "home": "Home", "work": "Work", "ask": "Ask AI", "projects": "Projects", "skills": "Skills",
+    "experience": "Experience", "achievements": "Achievements", "contact": "Contact", "about": "About",
+}
+
+# Outbound hosts worth naming in a subject line: "Someone Clicked GitHub".
+KNOWN_SITES = {
+    "github.com": "GitHub", "linkedin.com": "LinkedIn", "lnkd.in": "LinkedIn", "x.com": "X (Twitter)",
+    "twitter.com": "X (Twitter)", "leetcode.com": "LeetCode", "kaggle.com": "Kaggle", "medium.com": "Medium",
+    "youtube.com": "YouTube", "instagram.com": "Instagram", "huggingface.co": "Hugging Face",
+    "devfolio.co": "Devfolio", "unstop.com": "Unstop", "codeforces.com": "Codeforces",
+    "codechef.com": "CodeChef", "vercel.app": "a Vercel app",
+}
+
+MAX_RETRY_ATTEMPTS = 6
+
+
+def exact_time(ts: Optional[int]) -> str:
+    """'18 Dec 2026, 3:04:05 PM IST (UTC+05:30) · 2026-12-18 09:34:05 UTC'"""
+    if not ts:
+        return UNAVAILABLE
+    local = time.strftime("%d %b %Y, %I:%M:%S %p", time.gmtime(int(ts) + IST_OFFSET)).lstrip("0").replace(", 0", ", ")
+    utc = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(int(ts)))
+    return f"{local} IST (UTC+05:30) · {utc} UTC"
+
+
+def _site_name(target: str) -> str:
+    host = target.split("/")[0].lower()
+    for known, name in KNOWN_SITES.items():
+        if host == known or host.endswith("." + known):
+            return name
+    return ""
+
+
+def _page_title(page: str) -> str:
+    section = page.partition("#")[2]
+    return SECTION_NAMES.get(section, section.replace("-", " ").title()) if section else "Home"
+
+
 def ist(ts: Optional[int], with_date: bool = True) -> str:
     if not ts:
         return "—"
@@ -57,7 +106,7 @@ def location(row: dict[str, Any]) -> str:
     country = COUNTRIES.get((row.get("country") or "").upper(), row.get("country") or "")
     parts = [row.get("city") or "", row.get("region") or "", country]
     text = ", ".join(p for p in parts if p)
-    return text or "Unknown location"
+    return text or "Unknown location (no geolocation for this request)"
 
 
 def duration(seconds: Any) -> str:
@@ -159,77 +208,189 @@ class Notifier:
         self.mailer = mailer
         self.settings = settings
 
-    # -- visitor alerts ------------------------------------------------------------
+    # -- real-time event emails ------------------------------------------------------
 
-    def visitor_alert_email(self, kind: str, session: dict[str, Any], activity: list[dict[str, Any]]) -> tuple[str, str, str]:
-        where = location(session)
-        headline = {
-            "new": f"New visitor from {where}",
-            "returning": f"Returning visitor from {where}",
-            "resume": f"Résumé downloaded — visitor from {where}",
-        }[kind]
-        intro = {
-            "new": "Someone new is spending time on your portfolio.",
-            "returning": "A visitor who has been here before is back.",
-            "resume": "A visitor just downloaded your résumé.",
-        }[kind]
+    @property
+    def site(self) -> str:
+        return (urlsplit(self.settings.dashboard_url).hostname or "portfolio").removeprefix("www.")
+
+    def headline(self, kind: str, event: dict[str, Any], session: dict[str, Any]) -> str:
+        label = event.get("label") or event.get("text") or ""
+        if kind == "visit":
+            if event.get("nav") == "reload":
+                return "Page Refreshed"
+            if event.get("nav") == "back_forward":
+                return "Visitor Came Back To The Page"
+            if session.get("new_session"):
+                return "Returning Visitor" if session.get("is_returning") else "New Visitor"
+            return "Page Opened Again"
+        if kind == "section":
+            return f"Viewed {_page_title(event.get('page', ''))} Section"
+        etype, target = event.get("type"), event.get("target", "")
+        site = _site_name(target)
+        if etype == "resume_download":
+            return f"Resume Downloaded ({label})" if label and label != "Résumé" else "Resume Downloaded"
+        if etype == "resume_view":
+            return "Resume Opened"
+        if etype == "project_click":
+            return f"Someone Opened {label} on {site}" if site else f"Project Link Clicked - {label}"
+        if etype == "case_open":
+            return f"Project Case Study Opened - {label}"
+        if etype == "contact":
+            if target == "mailto" or label == "Email link":
+                return "Someone Clicked Email"
+            if label == "Phone link":
+                return "Someone Clicked Phone"
+            return f"Contact Clicked - {label}"
+        if etype == "chat_open":
+            return "Someone Asked The AI"
+        if etype == "nav_click":
+            return f"Menu Clicked - {label}"
+        if etype == "link_click":
+            return f"Someone Clicked {site}" if site else f"External Link Clicked - {target.split('/')[0] or label}"
+        return f"Button Clicked - {label}" if label else "Button Clicked"
+
+    def event_email(self, kind: str, event: dict[str, Any], session: dict[str, Any], now: int) -> tuple[str, str, str]:
+        headline = self.headline(kind, event, session)
+        subject = f"[PORTFOLIO ALERT] {headline} - {self.site}"
+
+        def value(text: Any) -> str:
+            text = str(text or "").strip()
+            return text or UNAVAILABLE
+
+        def url(page: str) -> str:
+            if not page:
+                return UNAVAILABLE
+            return f"https://{self.site}{page}" if page.startswith("/") else page
+
         source = session.get("referrer_source") or "Direct"
         if session.get("referrer_host") and session["referrer_host"].lower() not in source.lower():
             source += f" ({session['referrer_host']})"
+        utm = " / ".join(x for x in (session.get("utm_source"), session.get("utm_medium"), session.get("utm_campaign")) if x)
+        browser = " ".join(x for x in (session.get("browser"), session.get("browser_version")) if x)
+        geo = location(session)
+        started = session.get("started_at") or now
         pairs = [
-            ("Approximate location", where),
-            ("Device", device(session)),
-            ("Came from", source),
-            ("Landing page", session.get("landing_page") or "/"),
-            ("Started", ist(session.get("started_at"))),
-            ("Time on site so far", duration(session.get("duration_s"))),
-            ("Pages viewed", str(session.get("page_views") or 0)),
-            ("Visitor", "Returning" if session.get("is_returning") else "First visit"),
-            ("Language · time zone", " · ".join(x for x in (session.get("language"), session.get("timezone")) if x) or "—"),
+            ("Event", headline),
+            ("Event type", {"visit": "page load", "section": "section view"}.get(kind, f"click · {event.get('type')}")),
+            ("Time", exact_time(event.get("ts") or now)),
+            ("Visitor's time zone", value(session.get("timezone"))),
+            ("Approximate location", geo if not geo.startswith("Unknown") else UNAVAILABLE),
+            ("Browser", value(browser)),
+            ("Operating system", value(session.get("os"))),
+            ("Device", value(session.get("device")) + (f" · {session['screen']}" if session.get("screen") else "")),
+            ("Referrer / source", source + (f" · utm {utm}" if utm else "")),
+            ("Current page", url(event.get("page") or session.get("current_page") or "")),
+            ("Previous page", url(event.get("prev_page", "")) if event.get("prev_page") else UNAVAILABLE),
         ]
-        items = _activity(activity)
-        body = _rows(pairs) + _list("Session activity", items)
-        url = self.settings.dashboard_url
-        subject = f"[Portfolio] {headline}"
-        return (
-            subject,
-            _layout("Visitor alert", headline, intro, body, url),
-            _text(headline, pairs, [("Session activity", items)], url),
-        )
+        if kind == "visit":
+            pairs.append(("Load type", value(event.get("nav")).replace("_", "/")))
+        if kind == "click":
+            target = event.get("target", "")
+            destination = target if target in ("mailto", "") else (url(target) if target.startswith("/") else f"https://{target}")
+            pairs += [
+                ("Clicked element", value(event.get("text") or event.get("label"))),
+                ("Element type", value(event.get("element"))),
+                ("Destination", "email link (address not recorded)" if target == "mailto" else value(destination if target else "")),
+            ]
+        pairs += [
+            ("Visitor", "Returning visitor" if session.get("is_returning") else "First-time visitor"),
+            ("Visitor ID (anonymous)", value(session.get("visitor_id"))),
+            ("Session ID", value(session.get("session_id"))),
+            ("Session duration so far", duration(max(0, int(event.get("ts") or now) - int(started)))),
+            ("Pages · clicks this visit", f"{session.get('page_views') or 0} · {session.get('events') or 0}"),
+            ("Language", value(session.get("language"))),
+        ]
+        intro = f"{headline} on {self.site}."
+        body = _rows(pairs)
+        dashboard = self.settings.dashboard_url
+        return subject, _layout("Portfolio alert", headline, intro, body, dashboard), _text(headline, pairs, [], dashboard)
 
-    def handle(self, result: IngestResult) -> None:
-        """Send whatever alerts an ingest asked for. Never raises."""
-        if not result.alerts or not self.mailer.configured:
-            return
+    def handle(self, result: IngestResult, now: Optional[int] = None) -> list[dict[str, Any]]:
+        """Email every notice in an ingest result. Returns one outcome per notice.
+
+        Never raises: a failure is recorded on the email's row (and logged) so
+        it is visible in the dashboard, and temporary failures are retried."""
+        outcomes: list[dict[str, Any]] = []
+        if not result.notices:
+            return outcomes
+        if not self.mailer.configured:
+            logger.error("Visitor emails are on but %s", self.mailer.missing())
+            return [{"key": n["key"], "status": "error", "error": self.mailer.missing()} for n in result.notices]
+        now = int(now or time.time())
         session = result.session
-        day = _ist_day(int(time.time()))
-        for kind in result.alerts:
-            bit = ALERT_RESUME if kind == "resume" else ALERT_VISIT
-            key = {
-                "new": f"new:{session['visitor_id']}",
-                "returning": f"returning:{session['visitor_id']}:{day}",
-                "resume": f"resume:{session['visitor_id']}:{day}",
-            }[kind]
-            try:
-                self._alert(kind, key, bit, session)
-            except Exception:  # noqa: BLE001 — an email must never break tracking
-                logger.exception("Visitor alert %s failed", kind)
+        try:
+            sent_session = self.store.alerts_sent_since(0, session["session_id"])
+            sent_hour = self.store.alerts_sent_since(now - 3600)
+        except Exception:  # noqa: BLE001
+            logger.exception("Could not read the email counters; sending anyway")
+            sent_session = sent_hour = 0
+        per_session = self.settings.analytics_alert_max_per_session
+        per_hour = self.settings.analytics_alert_max_per_hour
 
-    def _alert(self, kind: str, key: str, bit: int, session: dict[str, Any]) -> None:
-        activity = self.store.session_activity(session["session_id"])
-        subject, body_html, body_text = self.visitor_alert_email(kind, session, activity)
-        email_id = self.store.claim_email(key, kind, subject, session["session_id"])
-        self.store.mark_alerted(session["session_id"], bit)
-        if email_id is None:
-            logger.info("Alert %s already sent — skipped", key)
-            return
-        cap = self.settings.analytics_alert_max_per_hour
-        if cap and self.store.alerts_sent_since(int(time.time()) - 3600) >= cap:
-            self.store.finish_email(email_id, "suppressed", 0, "hourly alert limit reached")
-            logger.info("Alert %s suppressed by the hourly limit", key)
-            return
-        result = self.mailer.send(subject, body_html, body_text)
-        self.store.finish_email(email_id, "sent" if result.ok else "failed", result.attempts, result.error)
+        queued: list[tuple[int, str, Any]] = []
+        for notice in result.notices:
+            try:
+                subject, body_html, body_text = self.event_email(notice["kind"], notice["event"], session, now)
+                stored = json.dumps({"subject": subject, "html": body_html, "text": body_text})
+                email_id = self.store.claim_email(
+                    notice["key"], notice["kind"], subject, session["session_id"], stored, notice["event"].get("id", "")
+                )
+                if email_id is None:
+                    outcomes.append({"key": notice["key"], "status": "duplicate"})
+                    continue
+                reason = ""
+                if per_session and sent_session >= per_session:
+                    reason = f"this visit already produced {per_session} emails (ANALYTICS_EMAIL_MAX_PER_SESSION)"
+                elif per_hour and sent_hour >= per_hour:
+                    reason = f"{per_hour} emails in the last hour (ANALYTICS_EMAIL_MAX_PER_HOUR)"
+                if reason:
+                    self.store.finish_email(email_id, "rate_limited", 0, f"not sent: {reason}")
+                    logger.warning("Email %s rate limited: %s", notice["key"], reason)
+                    outcomes.append({"key": notice["key"], "status": "rate_limited", "error": reason})
+                    continue
+                sent_session += 1
+                sent_hour += 1
+                queued.append((email_id, notice["key"], self.mailer.message(subject, body_html, body_text)))
+            except Exception as exc:  # noqa: BLE001
+                logger.exception("Could not prepare the email for %s", notice.get("key"))
+                outcomes.append({"key": notice.get("key"), "status": "error", "error": str(exc)[:200]})
+
+        if queued:
+            results = self.mailer.send_many([m for _, _, m in queued])
+            for (email_id, key, _), sent in zip(queued, results):
+                status = "sent" if sent.ok else ("error" if sent.permanent else "failed")
+                try:
+                    self.store.finish_email(email_id, status, sent.attempts, sent.error)
+                except Exception:  # noqa: BLE001
+                    logger.exception("Email %s was %s but its status could not be saved", key, status)
+                outcomes.append({"key": key, "status": status, "error": sent.error})
+        return outcomes
+
+    def retry_failed(self, limit: int = 5) -> list[dict[str, Any]]:
+        """Re-send emails that failed temporarily or were left 'pending' by a
+        function that died mid-send. Uses the email body stored at claim time."""
+        if not self.mailer.configured:
+            return []
+        rows = self.store.retryable_emails(MAX_RETRY_ATTEMPTS, limit=limit)
+        leased = []
+        for row in rows:
+            try:
+                body = json.loads(row["body"])
+            except (TypeError, ValueError):
+                self.store.finish_email(row["id"], "error", row["attempts"], "stored email body is unreadable")
+                continue
+            if self.store.lease_email(row["id"]):
+                leased.append((row, self.mailer.message(body["subject"], body["html"], body["text"])))
+        outcomes = []
+        if leased:
+            results = self.mailer.send_many([m for _, m in leased])
+            for (row, _), sent in zip(leased, results):
+                attempts = row["attempts"] + sent.attempts
+                status = "sent" if sent.ok else ("error" if sent.permanent or attempts >= MAX_RETRY_ATTEMPTS else "failed")
+                self.store.finish_email(row["id"], status, attempts, sent.error)
+                outcomes.append({"id": row["id"], "status": status, "error": sent.error})
+        return outcomes
 
     # -- daily summary -----------------------------------------------------------------
 
@@ -251,9 +412,12 @@ class Notifier:
         ]
         downloads = sum(r["n"] for r in data["resume"] if r["type"] == "resume_download")
         pairs.append(("Résumé downloads", str(downloads)))
-        suppressed = sum(r["n"] for r in data["emails"] if r["status"] == "suppressed")
-        if suppressed:
-            pairs.append(("Alerts held back (rate limit)", str(suppressed)))
+        held = sum(r["n"] for r in data["emails"] if r["status"] in ("suppressed", "rate_limited"))
+        if held:
+            pairs.append(("Alerts held back (rate limit)", str(held)))
+        broken = sum(r["n"] for r in data["emails"] if r["status"] in ("failed", "error"))
+        if broken:
+            pairs.append(("Alerts that failed to send", f"{broken} (see the dashboard's email log)"))
 
         sections = [
             ("Top sources", [(r["name"] or "Direct", str(r["visits"])) for r in data["sources"][:6]]),
@@ -289,7 +453,7 @@ class Notifier:
         if email_id is None:
             return {"day": day, "status": "already-sent"}
         result = self.mailer.send(subject, _layout("Daily summary", title, intro, body, url), _text(title, pairs, sections, url))
-        self.store.finish_email(email_id, "sent" if result.ok else "failed", result.attempts, result.error)
+        self.store.finish_email(email_id, "sent" if result.ok else "error", result.attempts, result.error)
         return {"day": day, "status": "sent" if result.ok else "failed", "error": result.error, "visits": t["visits"]}
 
     # -- test ------------------------------------------------------------------------
@@ -310,7 +474,7 @@ class Notifier:
         try:
             email_id = self.store.claim_email(f"test:{time.time_ns()}", "test", subject)
             if email_id is not None:
-                self.store.finish_email(email_id, "sent" if result.ok else "failed", result.attempts, result.error)
+                self.store.finish_email(email_id, "sent" if result.ok else "error", result.attempts, result.error)
         except Exception:  # noqa: BLE001 — logging the test is best-effort
             logger.exception("Could not log the test email")
         return result

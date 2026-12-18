@@ -102,6 +102,23 @@ MIGRATIONS: list[tuple[int, str, list[str]]] = [
             "CREATE INDEX IF NOT EXISTS analytics_email_log_kind ON analytics_email_log (kind, created_at)",
         ],
     ),
+    (
+        2,
+        "real-time alerts: event ids, click details, email bodies for retries",
+        [
+            # What was clicked, and where the visitor was before. event_id comes
+            # from the browser and makes a re-sent beacon a no-op.
+            "ALTER TABLE analytics_events ADD COLUMN event_id TEXT",
+            "ALTER TABLE analytics_events ADD COLUMN element TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE analytics_events ADD COLUMN prev_page TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE analytics_events ADD COLUMN nav TEXT NOT NULL DEFAULT ''",
+            "CREATE UNIQUE INDEX IF NOT EXISTS analytics_events_event_id ON analytics_events (event_id)",
+            # The rendered email is kept until it is sent, so a failed one can be retried.
+            "ALTER TABLE analytics_email_log ADD COLUMN body TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE analytics_email_log ADD COLUMN event_id TEXT NOT NULL DEFAULT ''",
+            "CREATE INDEX IF NOT EXISTS analytics_email_log_status ON analytics_email_log (status, created_at)",
+        ],
+    ),
 ]
 
 _LEDGER = """CREATE TABLE IF NOT EXISTS analytics_migrations (
@@ -119,8 +136,16 @@ def apply_migrations(turso: TursoClient) -> list[int]:
     for version, description, statements in MIGRATIONS:
         if version in done:
             continue
+        # SQLite has no ADD COLUMN IF NOT EXISTS: run each one alone and treat
+        # "duplicate column" as already applied, so a half-run migration can resume.
+        for sql in [s for s in statements if s.lstrip().upper().startswith("ALTER TABLE")]:
+            try:
+                turso.execute(sql)
+            except TursoError as exc:
+                if "duplicate column" not in str(exc).lower():
+                    raise
         turso.batch(
-            [(sql, ()) for sql in statements]
+            [(sql, ()) for sql in statements if not sql.lstrip().upper().startswith("ALTER TABLE")]
             + [
                 (
                     "INSERT OR IGNORE INTO analytics_migrations (version, description, applied_at) VALUES (?, ?, ?)",

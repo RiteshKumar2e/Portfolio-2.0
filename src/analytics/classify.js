@@ -88,8 +88,14 @@ export function classifyLink({ href, text, host }, projects) {
     if (url.host !== host) {
         return { type: 'link_click', label: shortText(text, 60) || url.host, target: `${url.origin}${url.pathname}` };
     }
-    return null;
+    // same-site links: section anchors and pages such as /privacy.html
+    const page = `${url.pathname}${url.hash}`;
+    return { type: 'nav_click', label: shortText(text, 60) || page, target: page };
 }
+
+// Controls whose clicks are noise, not intent: closing things, paging through
+// the résumé book, the arcade pad, stopping a stream.
+const NOISE = /^(close|cancel|exit|stop|hide the details|show less|back to|previous page|next page|try again|←|→|✕)/i;
 
 /**
  * A click on something that is not a link (buttons, desk items).
@@ -101,18 +107,30 @@ export function classifyLink({ href, text, host }, projects) {
  * @param {boolean} el.caseToggle it is a case study's "How I did it" button
  * @param {string} el.expanded    its aria-expanded before the click
  * @param {string} el.caseTitle   the case study heading, for caseToggle
+ * @param {string} [el.area]      'nav' (dock, menu, logo), 'game', 'form' or ''
+ * @param {boolean} [el.submit]   it submits a form (the submit itself is recorded)
+ * @param {boolean} [el.disabled]
  */
 export function classifyButton(el) {
     const text = shortText(el.text, 60);
+    const aria = shortText(el.ariaLabel, 60);
+    if (el.disabled || el.submit || el.area === 'game') return null;
     if (el.caseToggle) {
         return el.expanded === 'true' ? null : { type: 'case_open', label: shortText(el.caseTitle, 120) };
     }
-    if (/r[ée]sum[ée]/i.test(text) && !/download/i.test(text)) {
+    if (/r[ée]sum[ée]/i.test(text) && !/download/i.test(text) && !NOISE.test(text)) {
         return { type: 'resume_view', label: resumeKind(text) };
     }
     if (el.section === 'contact') {
-        const label = shortText(el.ariaLabel, 60) || text;
+        const label = aria || text;
         return label ? { type: 'contact', label } : null;
     }
-    return null;
+    if (el.area === 'nav') {
+        // menu items read "01Work": drop the counter
+        const label = text.replace(/^\d+\s*/, '') || aria;
+        return label ? { type: 'nav_click', label } : null;
+    }
+    if (NOISE.test(text) || NOISE.test(aria)) return null;
+    const label = aria || text;
+    return label ? { type: 'button_click', label } : null;
 }

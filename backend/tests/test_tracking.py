@@ -146,4 +146,14 @@ def test_migrations_are_idempotent(app_env):
     _, fake, _ = app_env
     # the fixture already migrated this database: running again is a no-op
     assert apply_migrations(fake) == []
-    assert fake.execute("SELECT version FROM analytics_migrations") == [{"version": 1}]
+    assert fake.execute("SELECT version FROM analytics_migrations ORDER BY version") == [{"version": 1}, {"version": 2}]
+
+
+def test_half_applied_column_migration_resumes(app_env):
+    from app.analytics.migrations import apply_migrations
+
+    _, fake, _ = app_env
+    # columns already added but the ledger row missing (a crash mid-migration)
+    fake.execute("DELETE FROM analytics_migrations WHERE version = 2")
+    assert apply_migrations(fake) == [2]
+    assert apply_migrations(fake) == []

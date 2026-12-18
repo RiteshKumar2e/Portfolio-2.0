@@ -2,6 +2,7 @@
 
 Public (called by every visitor's browser, never returns data):
     POST /api/analytics/collect                  tracking batch (sendBeacon, text/plain JSON)
+    POST /api/pulse                              same, under a path ad blockers leave alone
 
 Owner only (Bearer session from /api/admin/session, or X-Admin-Token):
     POST /api/admin/session                      ADMIN_TOKEN -> short-lived dashboard session
@@ -28,7 +29,7 @@ from datetime import date, timedelta
 from typing import Any, Optional
 from urllib.parse import unquote, urlsplit
 
-from fastapi import APIRouter, BackgroundTasks, Body, Depends, Header, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Body, Depends, Header, HTTPException, Query, Request, Response
 from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
@@ -60,6 +61,8 @@ state = _State()
 _hits: dict[str, deque[float]] = defaultdict(deque)
 _logins = LoginThrottle()
 _tests = LoginThrottle(attempts=5, window=3600)
+_last_retry = [0.0]
+RETRY_EVERY = 60  # seconds between retry sweeps in one process
 
 
 def configure(settings: Settings, turso: TursoClient, geo: Optional[GeoLookup] = None) -> None:
@@ -151,20 +154,30 @@ async def _run(fn, *args, **kwargs):
 
 
 @router.post("/api/analytics/collect", status_code=204, include_in_schema=False)
-async def collect(request: Request, background: BackgroundTasks) -> Response:
-    """Always answers 204: tracking problems are logged, never surfaced to the page."""
+@router.post("/api/pulse", status_code=204, include_in_schema=False)
+async def collect(request: Request) -> Response:
+    """Answers 204 to the page; problems are logged and kept in the email log.
+
+    Emails are sent before the response, not in a background task: on a
+    serverless platform work after the response may be frozen, and sendBeacon
+    never waits for the answer anyway.
+    """
     settings, store = state.settings, state.store
     done = Response(status_code=204)
     if not settings or not store or not settings.analytics_enabled or not store.enabled:
+        logger.warning("Tracking batch ignored: analytics disabled or Turso not configured")
         return done
     if request.headers.get("sec-gpc") == "1" or request.headers.get("dnt") == "1":
-        return done  # the browser asked not to be tracked
+        logger.info("Tracking batch ignored: browser sent Global Privacy Control / Do Not Track")
+        return done
 
     agent = request.headers.get("user-agent", "")[:400]
     if is_bot(agent):
+        logger.info("Tracking batch ignored: bot user agent %r", agent[:80])
         return done
     ip = _client_ip(request)
     if _rate_limited(ip, settings.analytics_rate_limit):
+        logger.warning("Tracking rate limit hit (%d/min from one address)", settings.analytics_rate_limit)
         return Response(status_code=429)
 
     raw = await request.body()
@@ -172,9 +185,11 @@ async def collect(request: Request, background: BackgroundTasks) -> Response:
         return Response(status_code=413)
     try:
         batch = TrackBatch.model_validate(json.loads(raw or b"{}"))
-    except (json.JSONDecodeError, UnicodeDecodeError, ValidationError):
+    except (json.JSONDecodeError, UnicodeDecodeError, ValidationError) as exc:
+        logger.warning("Malformed tracking batch: %s", str(exc)[:200])
         return Response(status_code=400)
     if batch.webdriver:
+        logger.info("Tracking batch ignored: automated browser (navigator.webdriver)")
         return done
 
     headers = request.headers
@@ -192,11 +207,22 @@ async def collect(request: Request, background: BackgroundTasks) -> Response:
             store.ingest, batch, agent, geo, tuple(settings.analytics_alerts)
         )
     except Exception:  # noqa: BLE001 — analytics must never break the site
-        logger.exception("Could not record a tracking batch")
+        logger.exception("Could not record a tracking batch in Turso")
         return done
-    if result.alerts and state.notifier is not None:
-        background.add_task(state.notifier.handle, result)
-    done.background = background
+    notifier = state.notifier
+    if notifier is None:
+        return done
+    if result.notices:
+        outcomes = await run_in_threadpool(notifier.handle, result)
+        for outcome in outcomes:
+            if outcome["status"] not in ("sent", "duplicate"):
+                logger.warning("Visitor email %s: %s %s", outcome["key"], outcome["status"], outcome.get("error", ""))
+    if time.monotonic() - _last_retry[0] > RETRY_EVERY:
+        _last_retry[0] = time.monotonic()
+        try:
+            await run_in_threadpool(notifier.retry_failed)
+        except Exception:  # noqa: BLE001
+            logger.exception("Email retry sweep failed")
     return done
 
 
@@ -236,6 +262,8 @@ async def status(response: Response) -> dict:
         "smtp_configured": bool(s and s.smtp_configured),
         "alerts": s.analytics_alerts if s else [],
         "alert_max_per_hour": s.analytics_alert_max_per_hour if s else 0,
+        "alert_max_per_session": s.analytics_alert_max_per_session if s else 0,
+        "smtp_missing": state.notifier.mailer.missing() if state.notifier else "",
         "live_window_seconds": s.analytics_live_window_seconds if s else 0,
         "retention_days": s.analytics_retention_days if s else 0,
         "cron_secret_set": bool(s and s.cron_secret),
@@ -346,6 +374,7 @@ async def cron_daily(
     outcome: dict[str, Any] = {}
     if settings.smtp_configured:
         outcome["summary"] = await _run(state.notifier.daily_summary)
+        outcome["retried"] = await _run(state.notifier.retry_failed, 50)
     await _run(store.purge, settings.analytics_retention_days)
     outcome["purged_before_days"] = settings.analytics_retention_days
     return outcome

@@ -36,8 +36,13 @@ test('other outbound links keep host and path but never the query string', () =>
     assert.deepEqual(event, { type: 'link_click', label: 'in/someone', target: 'https://www.linkedin.com/in/someone' });
 });
 
-test('internal links and odd schemes are ignored; mailto is a contact', () => {
-    assert.equal(classifyLink({ href: 'https://riteshkr.info/#work', text: 'Work', host }, projects), null);
+test('internal links are navigation; odd schemes are ignored; mailto is a contact', () => {
+    assert.deepEqual(classifyLink({ href: 'https://riteshkr.info/#work', text: 'Work', host }, projects), {
+        type: 'nav_click', label: 'Work', target: '/#work',
+    });
+    assert.deepEqual(classifyLink({ href: 'https://riteshkr.info/privacy.html', text: 'Privacy', host }, projects), {
+        type: 'nav_click', label: 'Privacy', target: '/privacy.html',
+    });
     assert.equal(classifyLink({ href: 'javascript:void(0)', text: 'x', host }, projects), null);
     assert.deepEqual(classifyLink({ href: 'mailto:a@b.com', text: 'a@b.com', host }, projects), { type: 'contact', label: 'Email link' });
 });
@@ -50,5 +55,21 @@ test('buttons: résumé screen, case studies, contact desk', () => {
     );
     assert.equal(classifyButton({ caseToggle: true, expanded: 'true', caseTitle: 'x', text: 'Hide' }), null);
     assert.deepEqual(classifyButton({ text: '', ariaLabel: 'LinkedIn', section: 'contact' }), { type: 'contact', label: 'LinkedIn' });
-    assert.equal(classifyButton({ text: 'Play', section: 'home' }), null);
+    assert.deepEqual(classifyButton({ text: 'See my work', section: 'home' }), { type: 'button_click', label: 'See my work' });
+});
+
+test('buttons: navigation, noise, game and form controls', () => {
+    assert.deepEqual(classifyButton({ text: '01Projects', area: 'nav' }), { type: 'nav_click', label: 'Projects' });
+    assert.deepEqual(classifyButton({ text: '', ariaLabel: 'Back to top', area: 'nav' }), { type: 'nav_click', label: 'Back to top' });
+    assert.deepEqual(classifyButton({ text: 'Résumé · SDE', area: 'nav' }), { type: 'resume_view', label: 'SDE' });
+    assert.deepEqual(
+        classifyButton({ text: '', ariaLabel: 'Python: details', section: 'skills' }),
+        { type: 'button_click', label: 'Python: details' },
+    );
+    for (const el of [
+        { text: 'Close ✕' }, { text: '←', ariaLabel: 'Previous page' }, { text: 'Show less' },
+        { text: 'Send ↵', submit: true }, { text: '▲', area: 'game' }, { text: 'Ask', disabled: true },
+    ]) {
+        assert.equal(classifyButton(el), null, JSON.stringify(el));
+    }
 });

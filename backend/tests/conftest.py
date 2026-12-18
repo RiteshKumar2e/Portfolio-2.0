@@ -30,8 +30,10 @@ for key, value in {
     "GEO_LOOKUP_ENABLED": "false",
     "CHAT_LOG_PATH": os.path.join(_TMP, "chat_log.jsonl"),
     "ANALYTICS_ENABLED": "true",
-    "ANALYTICS_ALERTS": "new,returning,resume",
-    "ANALYTICS_ALERT_MAX_PER_HOUR": "12",
+    "ANALYTICS_EMAIL_EVENTS": "visit,section,click",
+    "ANALYTICS_EMAIL_MAX_PER_HOUR": "150",
+    "ANALYTICS_EMAIL_MAX_PER_SESSION": "60",
+    "ANALYTICS_DASHBOARD_URL": "https://riteshkr.info/analytics.html",
     "ALLOWED_ORIGINS": "https://riteshkr.info,https://www.riteshkr.info,http://localhost:3000",
 }.items():
     os.environ[key] = value
@@ -74,6 +76,7 @@ class FakeSMTP:
     instances: list["FakeSMTP"] = []
     fail_times = 0
     fail_with: Exception | None = None
+    refuse = False  # accept the session but refuse the recipient
 
     def __init__(self, host, port, timeout=None, context=None):
         self.host, self.port = host, port
@@ -100,8 +103,17 @@ class FakeSMTP:
         if FakeSMTP.fail_times > 0:
             FakeSMTP.fail_times -= 1
             raise FakeSMTP.fail_with or ConnectionResetError("dropped")
+        if FakeSMTP.refuse:
+            return {message["To"]: (550, b"no such user")}
         self.calls.append("send")
         self.sent.append(message)
+        return {}
+
+    def quit(self):
+        self.calls.append("quit")
+
+    def close(self):
+        pass
 
 
 @pytest.fixture
@@ -111,6 +123,7 @@ def smtp(monkeypatch):
     FakeSMTP.instances = []
     FakeSMTP.fail_times = 0
     FakeSMTP.fail_with = None
+    FakeSMTP.refuse = False
     monkeypatch.setattr(smtplib, "SMTP", FakeSMTP)
     monkeypatch.setattr(smtplib, "SMTP_SSL", FakeSMTP)
     monkeypatch.setattr("app.analytics.mailer.time.sleep", lambda _s: None)
@@ -133,6 +146,7 @@ def app_env(smtp):
     routes.configure(main.settings, fake, None)
     routes.state.store.ready()
     routes._hits.clear()
+    routes._last_retry[0] = float("inf")  # sweeps run only when a test asks
     routes._logins._failures.clear()
     routes._tests._failures.clear()
     client = TestClient(main.app)

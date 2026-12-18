@@ -163,7 +163,7 @@
     <label class="field">Admin token
       <input type="password" id="token" autocomplete="current-password" required />
     </label>
-    <label class="check"><input type="checkbox" id="exclude" checked /> Don't count my own visits from this browser</label>
+    <label class="check"><input type="checkbox" id="exclude" /> Don't count my own visits from this browser</label>
     <details>
       <summary class="small muted">Backend</summary>
       <label class="field" style="margin-top:10px">API base URL
@@ -624,7 +624,7 @@
     $('projects').innerHTML = '<table><thead><tr><th>Project</th><th class="num">Seen</th><th class="num">Link clicks</th><th class="num">Case study opened</th><th class="num">Unique visitors</th></tr></thead><tbody>' +
       rows.map(function (r) { return '<tr><td>' + esc(r.label) + '</td><td class="num">' + num(r.views) + '</td><td class="num">' + num(r.clicks) + '</td><td class="num">' + num(r.opens) + '</td><td class="num">' + num(r.visitors) + '</td></tr>'; }).join('') + '</tbody></table>';
   }
-  var EVENT = { pageview: 'Viewed', resume_download: 'Downloaded résumé', resume_view: 'Opened résumé', project_click: 'Opened project', project_view: 'Saw project', case_open: 'Opened case study', link_click: 'Clicked link', contact: 'Contact', chat_open: 'Asked the AI', engage: 'Interacted' };
+  var EVENT = { pageview: 'Viewed', resume_download: 'Downloaded résumé', resume_view: 'Opened résumé', project_click: 'Opened project', project_view: 'Saw project', case_open: 'Opened case study', link_click: 'Clicked link', contact: 'Contact', chat_open: 'Asked the AI', engage: 'Interacted', visit: 'Page load', nav_click: 'Navigated', button_click: 'Clicked button' };
   function renderRecent(rows) {
     if (!rows.length) { $('recent').innerHTML = '<p class="empty">Nothing yet.</p>'; return; }
     $('recent').innerHTML = '<table><thead><tr><th>Time</th><th>What</th><th>Where</th><th class="hide-sm">Visitor</th></tr></thead><tbody>' +
@@ -704,8 +704,9 @@
 
   // -- email -----------------------------------------------------------------------------------------------------------
   function renderMail(status, rows) {
-    $('mail-status').textContent = (status.smtp_configured ? 'SMTP is configured.' : 'SMTP is not configured on the backend.') +
-      ' Alerts: ' + (status.alerts.join(', ') || 'none') + ' · at most ' + status.alert_max_per_hour + ' per hour · daily summary ' + (status.cron_secret_set ? 'scheduled.' : 'needs CRON_SECRET.');
+    $('mail-status').textContent = (status.smtp_configured ? 'SMTP is configured.' : (status.smtp_missing || 'SMTP is not configured on the backend.') + '.') +
+      ' One email per: ' + (status.alerts.join(', ') || 'nothing') + ' · at most ' + status.alert_max_per_hour + ' an hour and ' + status.alert_max_per_session +
+      ' per visit · daily summary ' + (status.cron_secret_set ? 'scheduled.' : 'needs CRON_SECRET.');
     $('test-email').disabled = $('summary-now').disabled = !status.smtp_configured;
     if (!rows.length) { $('emails').innerHTML = '<p class="empty">No emails yet.</p>'; return; }
     $('emails').innerHTML = '<table><thead><tr><th>When</th><th>Type</th><th>Subject</th><th>Status</th></tr></thead><tbody>' +

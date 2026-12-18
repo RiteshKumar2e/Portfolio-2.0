@@ -164,13 +164,20 @@ class Settings:
         )
         # Per-IP ceiling on tracking requests (the IP itself is never stored).
         self.analytics_rate_limit: int = int(os.getenv("ANALYTICS_RATE_LIMIT", "120"))
-        # Which visitor alerts are emailed: any of new, returning, resume.
+        # Which events are emailed, one email each: any of visit (every page
+        # load or refresh), section (first view of each section per visit),
+        # click (every meaningful click). "off" disables the emails.
         self.analytics_alerts: list[str] = _csv(
-            os.getenv("ANALYTICS_ALERTS", "new,returning,resume")
+            os.getenv("ANALYTICS_EMAIL_EVENTS", "visit,section,click")
         )
-        # Anti-spam ceiling: alerts beyond this many per hour are logged, not sent.
+        # Flood guards. Emails past these are not dropped silently: they are
+        # logged as "rate_limited" with the reason and counted in the summary.
+        # (A Gmail account can send roughly 500 emails a day.)
         self.analytics_alert_max_per_hour: int = int(
-            os.getenv("ANALYTICS_ALERT_MAX_PER_HOUR", "12")
+            os.getenv("ANALYTICS_EMAIL_MAX_PER_HOUR", "150")
+        )
+        self.analytics_alert_max_per_session: int = int(
+            os.getenv("ANALYTICS_EMAIL_MAX_PER_SESSION", "60")
         )
         # How long a dashboard sign-in lasts before the token must be re-entered.
         self.admin_session_hours: float = float(os.getenv("ADMIN_SESSION_HOURS", "8"))
