@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
+<title>Visitors · private</title>
+<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<!--
+  Owner-only analytics dashboard. A static page outside the React bundle: it
+  ships no data and no secrets. Signing in exchanges ADMIN_TOKEN for a
+  short-lived session token (kept in sessionStorage for this tab only); every
+  number on this page comes from owner-only API endpoints.
+-->
+<style>
+  :root {
+    --bg: #04060d; --surface: #0c1222; --surface-2: #111a30; --line: rgba(160,180,230,.12);
+    --line-2: rgba(160,180,230,.2); --fg: #e9edf5; --muted: #8f9ab2; --faint: #5f6a84;
+    --warm: #f2a65a; --mark: #d9883f; --mark-wash: rgba(217,136,63,.12); --good: #7fe0c3; --bad: #ff8a8a;
+    --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 400 14px/1.5 var(--font-body); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--warm); outline-offset: 2px; border-radius: 6px; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 28px max(20px, env(safe-area-inset-left)) 80px; }
+  .eyebrow { font: 500 11px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--warm); }
+  h1, h2 { font-family: var(--font-display); letter-spacing: -.02em; margin: 0; }
+  h1 { font-size: clamp(26px, 3vw, 34px); line-height: 1.05; margin-top: 8px; }
+  h2 { font-size: 16px; font-weight: 600; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .hidden { display: none !important; }
+
+  header.top { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+  .top__right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .livepill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 13px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
+  .dot--live { background: var(--good); box-shadow: 0 0 0 3px rgba(127,224,195,.15); }
+
+  .btn { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-2); background: transparent; cursor: pointer; font-weight: 500; font-size: 13px; white-space: nowrap; }
+  .btn:hover:not(:disabled) { border-color: var(--warm); color: var(--warm); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn--primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .btn--primary:hover:not(:disabled) { background: var(--warm); border-color: var(--warm); color: var(--bg); }
+  .seg { display: inline-flex; max-width: 100%; border: 1px solid var(--line-2); border-radius: 10px; overflow-x: auto; scrollbar-width: none; }
+  .seg button { flex: none; white-space: nowrap; height: 34px; padding: 0 12px; border: 0; background: transparent; cursor: pointer; font-size: 13px; color: var(--muted); }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--fg); }
+  input[type=text], input[type=password], input[type=search], input[type=date] {
+    height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); outline: none; min-width: 0;
+  }
+  input:focus { border-color: var(--warm); }
+  input[type=date]::-webkit-calendar-picker-indicator { filter: invert(.8); }
+  label.field { display: grid; gap: 6px; font-size: 12px; color: var(--muted); }
+
+  .signin { max-width: 440px; margin: 10vh auto 0; display: grid; gap: 16px; }
+  .signin p { margin: 0; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--muted); }
+  .error { color: var(--bad); font-size: 13px; min-height: 1em; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; background: var(--bg); }
+  .filters .grow { flex: 1; }
+  .custom { display: flex; gap: 8px; align-items: center; }
+
+  .kpis { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+  .kpi { padding: 20px 16px 18px 0; }
+  .kpi + .kpi { padding-left: 16px; border-left: 1px solid var(--line); }
+  .kpi span { display: block; font-size: 12px; color: var(--muted); }
+  .kpi b { display: block; margin-top: 6px; font: 600 26px/1.1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+
+  section.block { padding: 26px 0; border-bottom: 1px solid var(--line); }
+  .block__head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .block__head p { margin: 4px 0 0; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; }
+  .grid2 > div, .grid3 > div { padding: 22px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+
+  .chart { position: relative; height: 260px; }
+  .chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .tip { position: absolute; pointer-events: none; z-index: 3; background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; font-size: 12px; white-space: nowrap; transform: translate(-50%, calc(-100% - 12px)); }
+  .tip b { font-weight: 600; }
+
+  .bars { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 6px 0; position: relative; cursor: default; }
+  .bars li:hover .bars__name { color: var(--fg); }
+  .bars__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #c9d1e3; }
+  .bars__val { font-variant-numeric: tabular-nums; color: var(--fg); }
+  .bars__track { grid-column: 1 / -1; height: 6px; }
+  .bars__fill { height: 6px; background: var(--mark); border-radius: 0 3px 3px 0; min-width: 2px; }
+  .empty { color: var(--faint); font-size: 13px; padding: 8px 0; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 500; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr.clickable { cursor: pointer; }
+  tbody tr.clickable:hover td { background: rgba(160,180,230,.04); }
+  .sub { color: var(--muted); font-size: 12px; }
+  .badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); }
+  .badge--ret { color: var(--warm); border-color: rgba(242,166,90,.35); }
+  .pager { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 14px; font-size: 13px; color: var(--muted); }
+  .pager div { display: flex; gap: 8px; }
+
+  .drawer { position: fixed; inset: 0 0 0 auto; width: min(520px, 100%); background: var(--surface); border-left: 1px solid var(--line-2); z-index: 20; overflow-y: auto; padding: 24px; transform: translateX(100%); transition: transform .25s ease; }
+  .drawer.open { transform: none; }
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 19; }
+  .kv { display: grid; grid-template-columns: 140px 1fr; gap: 8px 14px; font-size: 13px; margin: 18px 0; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; overflow-wrap: anywhere; }
+  .timeline { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line-2); }
+  .timeline li { padding: 0 0 12px 16px; position: relative; font-size: 13px; }
+  .timeline li::before { content: ""; position: absolute; left: -4px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--mark); box-shadow: 0 0 0 2px var(--surface); }
+  .timeline time { color: var(--muted); font-size: 12px; margin-right: 8px; font-variant-numeric: tabular-nums; }
+
+  .settings { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+  .status { font-size: 13px; }
+  .linkbtn { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 12px; }
+
+  @media (max-width: 1100px) {
+    .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .kpi:nth-child(5) { border-left: 0; padding-left: 0; }
+    .kpi:nth-child(n+5) { border-top: 1px solid var(--line); }
+    .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi:nth-child(odd) { border-left: 0; padding-left: 0; }
+    .kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .kpi b { font-size: 22px; }
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .chart { height: 220px; }
+    .filters { position: static; }
+    .hide-sm { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <span class="eyebrow">Digital footprint · private</span>
+      <h1>Visitors</h1>
+    </div>
+    <div class="top__right hidden" id="top-right">
+      <span class="livepill" title="Sessions with a heartbeat in the last minute or so"><span class="dot" id="live-dot"></span><span id="live-count">0</span>&nbsp;live now</span>
+      <button class="btn" id="signout">Sign out</button>
+    </div>
+  </header>
+
+  <!-- sign in -->
+  <form class="signin" id="signin">
+    <p class="muted">Owner access only. Enter the <code>ADMIN_TOKEN</code> set on the backend; it is exchanged for a session that lasts a few hours and is kept in this tab only.</p>
+    <label class="field">Admin token
+      <input type="password" id="token" autocomplete="current-password" required />
+    </label>
+    <label class="check"><input type="checkbox" id="exclude" checked /> Don't count my own visits from this browser</label>
+    <details>
+      <summary class="small muted">Backend</summary>
+      <label class="field" style="margin-top:10px">API base URL
+        <input type="text" id="api" spellcheck="false" />
+      </label>
+    </details>
+    <button class="btn btn--primary" type="submit" id="signin-btn">Sign in</button>
+    <p class="error" id="signin-error" role="alert"></p>
+  </form>
+
+  <main id="app" class="hidden">
+    <div class="filters" role="group" aria-label="Date range">
+      <div class="seg" id="presets">
+        <button type="button" data-days="1">Today</button>
+        <button type="button" data-days="7">7 days</button>
+        <button type="button" data-days="30" aria-pressed="true">30 days</button>
+        <button type="button" data-days="90">90 days</button>
+        <button type="button" data-days="365">12 months</button>
+      </div>
+      <div class="custom">
+        <input type="date" id="start" aria-label="From" />
+        <span class="muted">to</span>
+        <input type="date" id="end" aria-label="To" />
+      </div>
+      <span class="grow"></span>
+      <span class="small muted" id="updated"></span>
+      <button class="btn" id="refresh" type="button">Refresh</button>
+    </div>
+    <p class="error" id="app-error" role="alert"></p>
+
+    <div class="kpis" id="kpis"></div>
+
+    <section class="block" aria-labelledby="trend-h">
+      <div class="block__head">
+        <div><h2 id="trend-h">Visits over time</h2><p class="small muted" id="trend-sub"></p></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <div class="seg" id="grain">
+            <button type="button" data-grain="daily" aria-pressed="true">Daily</button>
+            <button type="button" data-grain="weekly">Weekly</button>
+            <button type="button" data-grain="monthly">Monthly</button>
+          </div>
+          <button class="btn" type="button" id="trend-table-btn" aria-pressed="false">Table</button>
+        </div>
+      </div>
+      <div class="chart" id="trend"></div>
+      <div class="table-wrap hidden" id="trend-table"></div>
+    </section>
+
+    <section class="block" aria-labelledby="live-h">
+      <div class="block__head">
+        <div><h2 id="live-h">Live visitors</h2><p class="small muted">Refreshes every 10 seconds. A visit drops off when its tab is closed or hidden for more than <span id="live-window">75</span> seconds.</p></div>
+      </div>
+      <div class="table-wrap" id="live"></div>
+    </section>
+
+    <div class="grid2">
+      <div><h2>Traffic sources</h2><ul class="bars" id="sources"></ul></div>
+      <div><h2>Most visited pages</h2><ul class="bars" id="pages"></ul></div>
+      <div><h2>Countries</h2><ul class="bars" id="countries"></ul></div>
+      <div><h2>Cities</h2><ul class="bars" id="cities"></ul></div>
+    </div>
+    <div class="grid3">
+      <div><h2>Devices</h2><ul class="bars" id="devices"></ul></div>
+      <div><h2>Browsers</h2><ul class="bars" id="browsers"></ul></div>
+      <div><h2>Operating systems</h2><ul class="bars" id="os"></ul></div>
+    </div>
+
+    <section class="block" aria-labelledby="eng-h">
+      <div class="block__head"><div><h2 id="eng-h">Résumé &amp; projects</h2></div></div>
+      <div class="grid2" style="border-top:0">
+        <div style="padding-top:0"><h2 class="small muted" style="font-family:var(--font-body);font-weight:500">Résumé</h2><div id="resume"></div></div>
+        <div style="padding-top:0"><h2 class="small muted" style="font-family:var(--font-body);font-weight:500">Outbound links</h2><ul class="bars" id="links"></ul></div>
+      </div>
+      <div class="table-wrap" id="projects" style="margin-top:22px"></div>
+      <div style="margin-top:22px"><h2 class="small muted" style="font-family:var(--font-body);font-weight:500">Contact &amp; Ask AI</h2><ul class="bars" id="contact"></ul></div>
+    </section>
+
+    <section class="block" aria-labelledby="rec-h">
+      <div class="block__head">
+        <div><h2 id="rec-h">Visitor records</h2><p class="small muted">Every visit in the selected range. Click a row for its full timeline.</p></div>
+        <input type="search" id="search" placeholder="Search city, browser, source, page, id…" style="width:min(340px,100%)" />
+      </div>
+      <div class="table-wrap" id="records"></div>
+      <div class="pager"><span id="records-info"></span><div><button class="btn" id="prev" type="button">Previous</button><button class="btn" id="next" type="button">Next</button></div></div>
+    </section>
+
+    <section class="block" aria-labelledby="recent-h">
+      <div class="block__head"><div><h2 id="recent-h">Recent activity</h2></div></div>
+      <div class="table-wrap" id="recent"></div>
+    </section>
+
+    <section class="block" aria-labelledby="mail-h">
+      <div class="block__head">
+        <div><h2 id="mail-h">Email notifications</h2><p class="small muted status" id="mail-status"></p></div>
+        <div class="settings">
+          <button class="btn" id="test-email" type="button">Send test email</button>
+          <button class="btn" id="summary-now" type="button">Send today's summary</button>
+        </div>
+      </div>
+      <p class="small" id="mail-result" role="status"></p>
+      <div class="table-wrap" id="emails"></div>
+    </section>
+    <p class="small muted" style="margin-top:22px">Locations are approximate (IP geolocation, city level). Visitors are anonymous: ids are random labels stored in their browser; no IP addresses are kept. <a href="/privacy.html">Privacy notice</a> · <button class="linkbtn" id="count-me" type="button"></button></p>
+  </main>
+</div>
+
+<div class="scrim hidden" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Visit details"></aside>
+<div class="tip hidden" id="bar-tip"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DEFAULT_API = 'https://portfolio-20-backend-ten.vercel.app';
+  var API_KEY = 'analytics-api-base';
+  var SESSION_KEY = 'analytics-session';
+  var CONSENT_KEY = 'ai-portfolio-analytics-v1';
+  var TZ = 'Asia/Kolkata';
+  var $ = function (id) { return document.getElementById(id); };
+
+  var state = { days: 30, start: '', end: '', grain: 'daily', offset: 0, limit: 25, search: '', data: null, liveTimer: 0, dataTimer: 0 };
+
+  // -- helpers ---------------------------------------------------------------
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(n) {
+    n = Number(n) || 0;
+    if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (n >= 1e4) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+    return n.toLocaleString('en-IN');
+  }
+  function dur(s) {
+    s = Math.round(Number(s) || 0);
+    if (s < 60) return s + 's';
+    var m = Math.floor(s / 60), r = s % 60;
+    if (m < 60) return m + 'm ' + String(r).padStart(2, '0') + 's';
+    return Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm';
+  }
+  function when(ts, withDate) {
+    if (!ts) return '—';
+    var opts = { timeZone: TZ, hour: 'numeric', minute: '2-digit' };
+    if (withDate !== false) { opts.day = 'numeric'; opts.month = 'short'; }
+    return new Date(ts * 1000).toLocaleString('en-IN', opts);
+  }
+  function ago(ts) {
+    var s = Math.max(0, Math.round(Date.now() / 1000 - ts));
+    if (s < 60) return s + 's ago';
+    if (s < 3600) return Math.floor(s / 60) + 'm ago';
+    return Math.floor(s / 3600) + 'h ago';
+  }
+  var regionNames = null;
+  try { regionNames = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { /* old browser */ }
+  function country(code) {
+    if (!code) return 'Unknown';
+    try { return (regionNames && regionNames.of(code.toUpperCase())) || code; } catch (e) { return code; }
+  }
+  function place(row) {
+    var parts = [row.city, row.region, row.country ? country(row.country) : ''].filter(Boolean);
+    return parts.length ? parts.join(', ') : 'Unknown location';
+  }
+  function istDate(d) {
+    return new Date(d.getTime()).toLocaleDateString('en-CA', { timeZone: TZ });
+  }
+  function shiftDays(iso, n) {
+    var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10);
+  }
+
+  // -- API ----------------------------------------------------------------------
+  function api() { return (localStorage.getItem(API_KEY) || DEFAULT_API).replace(/\/+$/, ''); }
+  function session() { return sessionStorage.getItem(SESSION_KEY) || ''; }
+
+  function call(path, options) {
+    options = options || {};
+    var headers = { 'Authorization': 'Bearer ' + session() };
+    if (options.body) headers['Content-Type'] = 'application/json';
+    return fetch(api() + path, { method: options.method || 'GET', headers: headers, body: options.body, cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401) { signOut('Your session expired. Sign in again.'); throw new Error('signed out'); }
+        return r.json().catch(function () { return {}; }).then(function (body) {
+          if (!r.ok) throw new Error(body.detail || ('Request failed (' + r.status + ')'));
+          return body;
+        });
+      });
+  }
+  function range() { return 'start=' + encodeURIComponent(state.start) + '&end=' + encodeURIComponent(state.end); }
+
+  // -- sign in / out ---------------------------------------------------------------------
+  $('api').value = api();
+  $('signin').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var base = $('api').value.trim();
+    if (base) localStorage.setItem(API_KEY, base.replace(/\/+$/, ''));
+    $('signin-btn').disabled = true;
+    $('signin-error').textContent = '';
+    fetch(api() + '/api/admin/session', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: $('token').value })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (body) {
+        if (!r.ok) throw new Error(body.detail || ('Sign-in failed (' + r.status + ')'));
+        return body;
+      });
+    }).then(function (body) {
+      sessionStorage.setItem(SESSION_KEY, body.session);
+      if ($('exclude').checked) localStorage.setItem(CONSENT_KEY, 'denied');
+      $('token').value = '';
+      start();
+    }).catch(function (err) {
+      $('signin-error').textContent = err.message === 'Failed to fetch' ? 'Could not reach the backend.' : err.message;
+    }).then(function () { $('signin-btn').disabled = false; });
+  });
+
+  function signOut(message) {
+    sessionStorage.removeItem(SESSION_KEY);
+    clearInterval(state.liveTimer); clearInterval(state.dataTimer);
+    $('app').classList.add('hidden'); $('top-right').classList.add('hidden');
+    $('signin').classList.remove('hidden');
+    $('signin-error').textContent = message || '';
+  }
+  $('signout').addEventListener('click', function () { signOut(''); });
+
+  function countMeLabel() {
+    $('count-me').textContent = localStorage.getItem(CONSENT_KEY) === 'denied'
+      ? 'Your visits from this browser are not counted (count them)'
+      : 'Your visits from this browser are counted (stop counting)';
+  }
+  $('count-me').addEventListener('click', function () {
+    if (localStorage.getItem(CONSENT_KEY) === 'denied') localStorage.removeItem(CONSENT_KEY);
+    else localStorage.setItem(CONSENT_KEY, 'denied');
+    countMeLabel();
+  });
+
+  // -- filters -------------------------------------------------------------------------------
+  function setPreset(days) {
+    state.days = days;
+    state.end = istDate(new Date());
+    state.start = shiftDays(state.end, -(days - 1));
+    $('start').value = state.start; $('end').value = state.end;
+    Array.prototype.forEach.call($('presets').children, function (b) {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.days) === days));
+    });
+  }
+  $('presets').addEventListener('click', function (e) {
+    var days = Number(e.target.dataset && e.target.dataset.days);
+    if (!days) return;
+    setPreset(days); state.offset = 0; loadAll();
+  });
+  function customRange() {
+    if (!$('start').value || !$('end').value) return;
+    state.start = $('start').value; state.end = $('end').value; state.days = 0; state.offset = 0;
+    Array.prototype.forEach.call($('presets').children, function (b) { b.setAttribute('aria-pressed', 'false'); });
+    loadAll();
+  }
+  $('start').addEventListener('change', customRange);
+  $('end').addEventListener('change', customRange);
+  $('refresh').addEventListener('click', function () { loadAll(); });
+  $('grain').addEventListener('click', function (e) {
+    var g = e.target.dataset && e.target.dataset.grain;
+    if (!g) return;
+    state.grain = g;
+    Array.prototype.forEach.call($('grain').children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.grain === g)); });
+    renderTrend();
+  });
+  $('trend-table-btn').addEventListener('click', function () {
+    var on = this.getAttribute('aria-pressed') !== 'true';
+    this.setAttribute('aria-pressed', String(on));
+    $('trend').classList.toggle('hidden', on); $('trend-table').classList.toggle('hidden', !on);
+  });
+  var searchTimer = 0;
+  $('search').addEventListener('input', function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () { state.search = $('search').value.trim(); state.offset = 0; loadRecords(); }, 300);
+  });
+  $('prev').addEventListener('click', function () { state.offset = Math.max(0, state.offset - state.limit); loadRecords(); });
+  $('next').addEventListener('click', function () { state.offset += state.limit; loadRecords(); });
+
+  // -- loading ---------------------------------------------------------------------------------------
+  function showError(err) {
+    if (err && err.message !== 'signed out') $('app-error').textContent = err.message === 'Failed to fetch' ? 'Could not reach the backend.' : err.message;
+  }
+  function loadOverview() {
+    return call('/api/admin/analytics/overview?' + range()).then(function (data) {
+      state.data = data; $('app-error').textContent = '';
+      renderOverview();
+      $('updated').textContent = 'Updated ' + when(Math.round(Date.now() / 1000), false);
+    });
+  }
+  function loadRecords() {
+    var q = range() + '&limit=' + state.limit + '&offset=' + state.offset + '&search=' + encodeURIComponent(state.search);
+    return call('/api/admin/analytics/sessions?' + q).then(renderRecords).catch(showError);
+  }
+  function loadLive() {
+    if (document.hidden) return Promise.resolve();
+    return call('/api/admin/analytics/live').then(renderLive).catch(showError);
+  }
+  function loadEmails() {
+    return Promise.all([call('/api/admin/analytics/status'), call('/api/admin/analytics/emails')]).then(function (r) {
+      renderMail(r[0], r[1].entries);
+    }).catch(showError);
+  }
+  function loadAll() {
+    return Promise.all([loadOverview().catch(showError), loadRecords(), loadLive(), loadEmails()]);
+  }
+
+  function start() {
+    $('signin').classList.add('hidden');
+    $('app').classList.remove('hidden'); $('top-right').classList.remove('hidden');
+    countMeLabel();
+    if (!state.start) setPreset(30);
+    loadAll();
+    clearInterval(state.liveTimer); clearInterval(state.dataTimer);
+    state.liveTimer = setInterval(loadLive, 10000);
+    state.dataTimer = setInterval(function () { if (!document.hidden) loadOverview().catch(showError); }, 60000);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && session()) loadLive(); });
+
+  // -- rendering: KPIs -----------------------------------------------------------------------------------
+  function renderOverview() {
+    var d = state.data, t = d.totals;
+    var kpis = [
+      ['Visits', num(t.visits)], ['Unique visitors', num(t.visitors)], ['New visitors', num(t.new_visitors)],
+      ['Returning visitors', num(t.returning_visitors)], ['Page views', num(t.pageviews)], ['Average visit', dur(t.avg_duration_s)],
+      ['Bounce rate', Math.round((t.bounce_rate || 0) * 100) + '%'], ['Live now', num(t.live)]
+    ];
+    $('kpis').innerHTML = kpis.map(function (k) { return '<div class="kpi"><span>' + esc(k[0]) + '</span><b>' + esc(k[1]) + '</b></div>'; }).join('');
+    renderTrend();
+    bars('sources', d.sources.map(function (r) { return [r.name || 'Direct', r.visits, r.visitors + ' unique visitors']; }));
+    bars('pages', d.pages.map(function (r) { return [r.page, r.views, r.visits + ' visits']; }));
+    bars('countries', d.countries.map(function (r) { return [country(r.name), r.visits, r.visitors + ' unique visitors']; }));
+    bars('cities', d.cities.map(function (r) { return [place(r), r.visits, r.visitors + ' unique visitors']; }));
+    bars('devices', d.devices.map(function (r) { return [r.name || 'Unknown', r.visits, r.visitors + ' unique visitors']; }));
+    bars('browsers', d.browsers.map(function (r) { return [r.name || 'Unknown', r.visits, r.visitors + ' unique visitors']; }));
+    bars('os', d.os.map(function (r) { return [r.name || 'Unknown', r.visits, r.visitors + ' unique visitors']; }));
+    bars('links', d.links.map(function (r) { return [r.target, r.n, r.visitors + ' unique visitors']; }));
+    bars('contact', d.contact.map(function (r) { return [r.label || r.type, r.n, r.type === 'chat_open' ? 'Ask AI' : 'Contact desk']; }));
+    renderResume(d.resume); renderProjects(d.projects); renderRecent(d.recent);
+    $('live-count').textContent = num(t.live);
+    $('live-dot').classList.toggle('dot--live', t.live > 0);
+  }
+
+  // Horizontal bar list: label, value at the tip, thin bar below; hover shows the second number.
+  function bars(id, rows) {
+    var el = $(id);
+    if (!rows.length) { el.innerHTML = '<li class="empty">No data in this range.</li>'; return; }
+    var max = Math.max.apply(null, rows.map(function (r) { return r[1]; })) || 1;
+    el.innerHTML = rows.map(function (r) {
+      return '<li data-tip="' + esc(r[0] + ' — ' + num(r[1]) + (r[2] ? ' · ' + r[2] : '')) + '">' +
+        '<span class="bars__name">' + esc(r[0]) + '</span><span class="bars__val">' + esc(num(r[1])) + '</span>' +
+        '<span class="bars__track"><span class="bars__fill" style="display:block;width:' + (100 * r[1] / max).toFixed(1) + '%"></span></span></li>';
+    }).join('');
+  }
+  var barTip = $('bar-tip');
+  document.addEventListener('mousemove', function (e) {
+    var li = e.target.closest && e.target.closest('.bars li[data-tip]');
+    if (!li) { barTip.classList.add('hidden'); return; }
+    barTip.textContent = li.getAttribute('data-tip');
+    barTip.style.position = 'fixed';
+    barTip.style.left = e.clientX + 'px'; barTip.style.top = e.clientY + 'px';
+    barTip.classList.remove('hidden');
+  });
+
+  // -- trend chart (single series: visits; tooltip adds visitors and page views) ----------------------------
+  function trendRows() {
+    var d = state.data; if (!d) return [];
+    var rows = d.trend[state.grain] || [];
+    if (state.grain !== 'daily') return rows;
+    var map = {}; rows.forEach(function (r) { map[r.period] = r; });
+    var out = [], day = state.start;
+    for (var i = 0; i < 800 && day <= state.end; i++) {
+      out.push(map[day] || { period: day, visits: 0, visitors: 0, pageviews: 0 });
+      day = shiftDays(day, 1);
+    }
+    return out;
+  }
+  function label(period) {
+    if (state.grain === 'monthly') return new Date(period + '-01T12:00:00Z').toLocaleDateString('en-IN', { month: 'short', year: '2-digit', timeZone: 'UTC' });
+    var d = new Date(period + 'T12:00:00Z');
+    return (state.grain === 'weekly' ? 'Wk of ' : '') + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  }
+  function niceMax(v) {
+    if (v <= 4) return 4;
+    var p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
+    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
+  }
+  function renderTrend() {
+    var rows = trendRows(), box = $('trend');
+    var total = rows.reduce(function (a, r) { return a + r.visits; }, 0);
+    $('trend-sub').textContent = num(total) + ' visits · ' + (state.grain === 'daily' ? 'per day' : state.grain === 'weekly' ? 'per week (Mon–Sun)' : 'per month') + ' · IST';
+    $('trend-table').innerHTML = '<table><thead><tr><th>Period</th><th class="num">Visits</th><th class="num">Unique visitors</th><th class="num">Page views</th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><td>' + esc(label(r.period)) + '</td><td class="num">' + num(r.visits) + '</td><td class="num">' + num(r.visitors) + '</td><td class="num">' + num(r.pageviews) + '</td></tr>'; }).join('') + '</tbody></table>';
+    if (!rows.length) { box.innerHTML = '<p class="empty">No visits in this range.</p>'; return; }
+
+    var W = Math.max(320, box.clientWidth || 800), H = box.clientHeight || 260;
+    var m = { l: 36, r: 12, t: 12, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    var max = niceMax(Math.max.apply(null, rows.map(function (r) { return r.visits; })));
+    var x = function (i) { return m.l + (rows.length === 1 ? iw / 2 : (i * iw) / (rows.length - 1)); };
+    var y = function (v) { return m.t + ih - (v / max) * ih; };
+    var grid = '', ticks = 4;
+    for (var k = 0; k <= ticks; k++) {
+      var v = (max / ticks) * k, yy = y(v).toFixed(1);
+      grid += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + yy + '" y2="' + yy + '" stroke="rgba(160,180,230,.12)" stroke-width="1"/>' +
+        '<text x="' + (m.l - 8) + '" y="' + yy + '" dy="4" text-anchor="end" fill="#8f9ab2" font-size="11">' + num(v) + '</text>';
+    }
+    var step = Math.max(1, Math.ceil(rows.length / Math.max(2, Math.floor(iw / 80))));
+    var xl = rows.map(function (r, i) {
+      if (i % step && i !== rows.length - 1) return '';
+      if (i !== rows.length - 1 && rows.length - 1 - i < step) return '';
+      return '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" fill="#8f9ab2" font-size="11">' + esc(label(r.period)) + '</text>';
+    }).join('');
+    var line = rows.map(function (r, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(r.visits).toFixed(1); }).join(' ');
+    var area = line + ' L' + x(rows.length - 1).toFixed(1) + ' ' + y(0) + ' L' + x(0).toFixed(1) + ' ' + y(0) + ' Z';
+    var last = rows[rows.length - 1];
+    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Visits over time">' + grid +
+      '<path d="' + area + '" fill="rgba(217,136,63,.10)"/>' +
+      '<path d="' + line + '" fill="none" stroke="#d9883f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<circle cx="' + x(rows.length - 1).toFixed(1) + '" cy="' + y(last.visits).toFixed(1) + '" r="4" fill="#d9883f" stroke="#04060d" stroke-width="2"/>' +
+      xl + '<g id="cross" style="display:none"><line id="cross-l" y1="' + m.t + '" y2="' + (m.t + ih) + '" stroke="rgba(160,180,230,.35)" stroke-width="1"/>' +
+      '<circle id="cross-d" r="5" fill="#d9883f" stroke="#04060d" stroke-width="2"/></g>' +
+      '<rect x="' + m.l + '" y="' + m.t + '" width="' + iw + '" height="' + ih + '" fill="transparent" id="hit"/></svg><div class="tip hidden" id="trend-tip"></div>';
+    var hit = box.querySelector('#hit'), tip = box.querySelector('#trend-tip'), cross = box.querySelector('#cross');
+    function move(e) {
+      var rect = box.querySelector('svg').getBoundingClientRect();
+      var px = ((e.clientX - rect.left) / rect.width) * W;
+      var i = rows.length === 1 ? 0 : Math.round(((px - m.l) / iw) * (rows.length - 1));
+      i = Math.max(0, Math.min(rows.length - 1, i));
+      var r = rows[i], cx = x(i), cy = y(r.visits);
+      cross.style.display = '';
+      box.querySelector('#cross-l').setAttribute('x1', cx); box.querySelector('#cross-l').setAttribute('x2', cx);
+      box.querySelector('#cross-d').setAttribute('cx', cx); box.querySelector('#cross-d').setAttribute('cy', cy);
+      tip.innerHTML = '<b>' + esc(label(r.period)) + '</b><br>' + num(r.visits) + ' visits · ' + num(r.visitors) + ' unique · ' + num(r.pageviews) + ' views';
+      tip.style.left = (cx / W) * rect.width + 'px'; tip.style.top = (cy / H) * rect.height + 'px';
+      tip.classList.remove('hidden');
+    }
+    hit.addEventListener('mousemove', move);
+    hit.addEventListener('mouseleave', function () { cross.style.display = 'none'; tip.classList.add('hidden'); });
+  }
+  if (window.ResizeObserver) new ResizeObserver(function () { if (state.data) renderTrend(); }).observe($('trend'));
+
+  // -- résumé, projects, recent ------------------------------------------------------------------------------
+  function renderResume(rows) {
+    var get = function (type, kind) {
+      var r = rows.filter(function (x) { return x.type === type && x.label === kind; })[0];
+      return r ? r.n : 0;
+    };
+    var kinds = ['SDE', 'ML'];
+    rows.forEach(function (r) { if (kinds.indexOf(r.label) < 0) kinds.push(r.label); });
+    var downloads = rows.filter(function (r) { return r.type === 'resume_download'; }).reduce(function (a, r) { return a + r.n; }, 0);
+    $('resume').innerHTML = '<table><thead><tr><th>Version</th><th class="num">Opened on screen</th><th class="num">Downloaded</th></tr></thead><tbody>' +
+      kinds.map(function (k) { return '<tr><td>' + esc(k) + '</td><td class="num">' + num(get('resume_view', k)) + '</td><td class="num">' + num(get('resume_download', k)) + '</td></tr>'; }).join('') +
+      '</tbody></table><p class="small muted">' + num(downloads) + ' downloads in this range.</p>';
+  }
+  function renderProjects(rows) {
+    if (!rows.length) { $('projects').innerHTML = '<p class="empty">No project engagement in this range.</p>'; return; }
+    $('projects').innerHTML = '<table><thead><tr><th>Project</th><th class="num">Seen</th><th class="num">Link clicks</th><th class="num">Case study opened</th><th class="num">Unique visitors</th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><td>' + esc(r.label) + '</td><td class="num">' + num(r.views) + '</td><td class="num">' + num(r.clicks) + '</td><td class="num">' + num(r.opens) + '</td><td class="num">' + num(r.visitors) + '</td></tr>'; }).join('') + '</tbody></table>';
+  }
+  var EVENT = { pageview: 'Viewed', resume_download: 'Downloaded résumé', resume_view: 'Opened résumé', project_click: 'Opened project', project_view: 'Saw project', case_open: 'Opened case study', link_click: 'Clicked link', contact: 'Contact', chat_open: 'Asked the AI', engage: 'Interacted' };
+  function renderRecent(rows) {
+    if (!rows.length) { $('recent').innerHTML = '<p class="empty">Nothing yet.</p>'; return; }
+    $('recent').innerHTML = '<table><thead><tr><th>Time</th><th>What</th><th>Where</th><th class="hide-sm">Visitor</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr class="clickable" data-session="' + esc(r.session_id) + '"><td>' + esc(when(r.ts)) + '</td><td>' + esc(EVENT[r.type] || r.type) +
+          '<div class="sub">' + esc(r.label || r.page || '') + '</div></td><td>' + esc(r.page || '') + '</td><td class="hide-sm">' + esc(place(r)) + '<div class="sub">' + esc((r.device || '') + (r.browser ? ' · ' + r.browser : '')) + '</div></td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  // -- live ---------------------------------------------------------------------------------------------------------
+  function renderLive(body) {
+    $('live-window').textContent = body.window_seconds;
+    var rows = body.sessions;
+    $('live-count').textContent = num(rows.length);
+    $('live-dot').classList.toggle('dot--live', rows.length > 0);
+    if (!rows.length) { $('live').innerHTML = '<p class="empty">Nobody is on the site right now.</p>'; return; }
+    $('live').innerHTML = '<table><thead><tr><th>Location</th><th>Current page</th><th>Device</th><th class="hide-sm">Source</th><th>Started</th><th class="num">Last seen</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr class="clickable" data-session="' + esc(r.session_id) + '"><td><span class="dot dot--live" style="display:inline-block;margin-right:8px"></span>' + esc(place(r)) +
+          (r.is_returning ? ' <span class="badge badge--ret">returning</span>' : '') + '</td><td>' + esc(r.current_page) + '<div class="sub">' + num(r.page_views) + ' pages</div></td><td>' + esc(r.device) +
+          '<div class="sub">' + esc(r.browser + ' · ' + r.os) + '</div></td><td class="hide-sm">' + esc(r.referrer_source) + '</td><td>' + esc(when(r.started_at, false)) + '</td><td class="num">' + esc(ago(r.last_seen_at)) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  // -- records --------------------------------------------------------------------------------------------------------
+  function renderRecords(body) {
+    var rows = body.entries;
+    if (!rows.length) {
+      $('records').innerHTML = '<p class="empty">' + (state.search ? 'No visits match that search.' : 'No visits in this range.') + '</p>';
+    } else {
+      $('records').innerHTML = '<table><thead><tr><th>Started</th><th>Location</th><th>Device</th><th>Source</th><th class="hide-sm">Landing page</th><th class="num">Pages</th><th class="num">Time</th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          return '<tr class="clickable" data-session="' + esc(r.session_id) + '"><td>' + (r.live ? '<span class="dot dot--live" style="display:inline-block;margin-right:8px" title="live"></span>' : '') + esc(when(r.started_at)) + '</td><td>' + esc(place(r)) +
+            (r.is_returning ? ' <span class="badge badge--ret">returning</span>' : ' <span class="badge">new</span>') + '</td><td>' + esc(r.device) + '<div class="sub">' + esc(r.browser + (r.browser_version ? ' ' + r.browser_version : '') + ' · ' + r.os) + '</div></td><td>' + esc(r.referrer_source) +
+            (r.referrer_host && r.referrer_source.toLowerCase().indexOf(r.referrer_host.split('.')[0]) < 0 ? '<div class="sub">' + esc(r.referrer_host) + '</div>' : '') + '</td><td class="hide-sm">' + esc(r.landing_page) + '</td><td class="num">' + num(r.page_views) + '</td><td class="num">' + esc(dur(r.duration_s)) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+    var from = body.total ? body.offset + 1 : 0, to = Math.min(body.offset + rows.length, body.total);
+    $('records-info').textContent = from + '–' + to + ' of ' + num(body.total) + ' visits';
+    $('prev').disabled = body.offset === 0;
+    $('next').disabled = body.offset + rows.length >= body.total;
+  }
+
+  // -- visit drawer -------------------------------------------------------------------------------------------------
+  document.addEventListener('click', function (e) {
+    var row = e.target.closest && e.target.closest('tr[data-session]');
+    if (row) openVisit(row.getAttribute('data-session'));
+  });
+  function closeDrawer() { $('drawer').classList.remove('open'); $('drawer').setAttribute('aria-hidden', 'true'); $('scrim').classList.add('hidden'); }
+  $('scrim').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+  function openVisit(id) {
+    var drawer = $('drawer');
+    drawer.innerHTML = '<p class="muted">Loading…</p>';
+    drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false'); $('scrim').classList.remove('hidden');
+    call('/api/admin/analytics/sessions/' + encodeURIComponent(id)).then(function (d) {
+      var s = d.session;
+      var items = d.pageviews.map(function (p) { return { ts: p.ts, text: 'Viewed ' + (p.title || p.page), sub: p.page }; })
+        .concat(d.events.map(function (ev) { return { ts: ev.ts, text: (EVENT[ev.type] || ev.type) + (ev.label ? ': ' + ev.label : ''), sub: ev.target || ev.page }; }))
+        .sort(function (a, b) { return a.ts - b.ts; });
+      var kv = [
+        ['Approximate location', place(s)], ['Device', s.device + ' · ' + s.os], ['Browser', s.browser + (s.browser_version ? ' ' + s.browser_version : '')],
+        ['Came from', s.referrer_source + (s.referrer_host ? ' (' + s.referrer_host + ')' : '')],
+        ['Campaign', [s.utm_source, s.utm_medium, s.utm_campaign].filter(Boolean).join(' / ') || '—'],
+        ['Landing page', s.landing_page], ['Started', when(s.started_at)], ['Last activity', when(s.last_seen_at)], ['Time on site', dur(s.duration_s)],
+        ['Visitor', s.is_returning ? 'Returning' : 'First visit'], ['Screen · language', [s.screen, s.language].filter(Boolean).join(' · ') || '—'], ['Time zone', s.timezone || '—'],
+        ['Visitor id', s.visitor_id]
+      ];
+      drawer.innerHTML = '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><span class="eyebrow">Visit</span><h2 style="font-size:20px;margin-top:8px">' + esc(place(s)) + '</h2></div><button class="btn" id="close-drawer">Close</button></div>' +
+        '<dl class="kv">' + kv.map(function (p) { return '<dt>' + esc(p[0]) + '</dt><dd>' + esc(p[1]) + '</dd>'; }).join('') + '</dl>' +
+        '<h2 style="margin-bottom:12px">Timeline</h2><ol class="timeline">' + (items.length ? items.map(function (it) {
+          return '<li><time>' + esc(when(it.ts, false)) + '</time>' + esc(it.text) + (it.sub ? '<div class="sub">' + esc(it.sub) + '</div>' : '') + '</li>';
+        }).join('') : '<li class="muted">No page views recorded.</li>') + '</ol>';
+      $('close-drawer').addEventListener('click', closeDrawer);
+    }).catch(function (err) { drawer.innerHTML = '<p class="error">' + esc(err.message) + '</p>'; });
+  }
+
+  // -- email -----------------------------------------------------------------------------------------------------------
+  function renderMail(status, rows) {
+    $('mail-status').textContent = (status.smtp_configured ? 'SMTP is configured.' : 'SMTP is not configured on the backend.') +
+      ' Alerts: ' + (status.alerts.join(', ') || 'none') + ' · at most ' + status.alert_max_per_hour + ' per hour · daily summary ' + (status.cron_secret_set ? 'scheduled.' : 'needs CRON_SECRET.');
+    $('test-email').disabled = $('summary-now').disabled = !status.smtp_configured;
+    if (!rows.length) { $('emails').innerHTML = '<p class="empty">No emails yet.</p>'; return; }
+    $('emails').innerHTML = '<table><thead><tr><th>When</th><th>Type</th><th>Subject</th><th>Status</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td>' + esc(when(r.created_at)) + '</td><td>' + esc(r.kind) + '</td><td>' + esc(r.subject) + '</td><td>' + esc(r.status) +
+          (r.error ? '<div class="sub">' + esc(r.error) + '</div>' : '') + (r.attempts > 1 ? '<div class="sub">' + r.attempts + ' attempts</div>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+  function mailAction(button, path, ok) {
+    button.disabled = true; $('mail-result').textContent = 'Sending…';
+    call(path, { method: 'POST' }).then(function (r) { $('mail-result').textContent = ok(r); loadEmails(); })
+      .catch(function (err) { if (err.message !== 'signed out') $('mail-result').textContent = err.message; })
+      .then(function () { button.disabled = false; });
+  }
+  $('test-email').addEventListener('click', function () {
+    mailAction(this, '/api/admin/analytics/test-email', function (r) { return 'Test email sent to ' + r.to + '.'; });
+  });
+  $('summary-now').addEventListener('click', function () {
+    mailAction(this, '/api/admin/analytics/summary?day=' + istDate(new Date()), function (r) { return r.status === 'sent' ? 'Summary for ' + r.day + ' sent.' : 'Summary ' + r.status + (r.error ? ': ' + r.error : '') + '.'; });
+  });
+
+  if (session()) start();
+})();
+</script>
+</body>
+</html>

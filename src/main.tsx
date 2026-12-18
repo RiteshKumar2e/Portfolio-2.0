@@ -11,4 +11,15 @@ makeSignatures().then(async () => {
       <App />
     </StrictMode>,
   )
+
+  // Visitor analytics: loaded after the page is up and the browser is idle, in
+  // its own chunk, so it never delays the first paint. Failures are swallowed.
+  const startAnalytics = () =>
+    import('./analytics/tracker.js').then((m) => m.startTracking()).catch(() => {})
+  const whenIdle = () =>
+    'requestIdleCallback' in window
+      ? window.requestIdleCallback(startAnalytics, { timeout: 4000 })
+      : setTimeout(startAnalytics, 1500)
+  if (document.readyState === 'complete') whenIdle()
+  else window.addEventListener('load', whenIdle, { once: true })
 })

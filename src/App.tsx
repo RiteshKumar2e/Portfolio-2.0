@@ -641,7 +641,7 @@ export default function App() {
 
       <footer className="footer">
         <span>© {copy.year} {profile.name}</span>
-        <span>Built with React, Three.js and GSAP.</span>
+        <span>Built with React, Three.js and GSAP. <a href="/privacy.html">Privacy</a></span>
       </footer>
 
       <nav className="dock" aria-label="Sections">

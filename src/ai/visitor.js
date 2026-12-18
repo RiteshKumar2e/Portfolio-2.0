@@ -46,7 +46,7 @@ function write(storage, key, value) {
 }
 
 /** Stable across visits: the same browser is the same visitor id. */
-function visitorId() {
+export function visitorId() {
     if (typeof localStorage === 'undefined') return '';
     let id = read(localStorage, VISITOR_KEY);
     if (!id) {

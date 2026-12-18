@@ -11,6 +11,12 @@ Endpoints
     GET    /api/admin/chats/stats   — totals for the admin console (owner)
     GET    /api/admin/chats/export  — the same log as an Excel workbook (owner)
     DELETE /api/admin/chats         — erase the whole log (owner)
+
+Visitor analytics (digital footprint) lives in app/analytics/routes.py:
+    POST   /api/analytics/collect   — tracking beacon from the portfolio
+    POST   /api/admin/session       — dashboard sign-in (owner)
+    GET    /api/admin/analytics/*   — dashboard data, live visitors, email log (owner)
+    GET    /api/analytics/cron/daily — daily summary email (Vercel Cron)
 """
 
 import asyncio
@@ -31,6 +37,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
+from .analytics import routes as analytics_routes
 from .chat_log import XLSX_AVAILABLE, ChatLogStore, parse_user_agent
 from .config import Settings, get_settings
 from .geo import GeoLookup
@@ -61,6 +68,7 @@ chat_log = ChatLogStore(
 )
 strikes = StrikeStore(settings.chat_log_path.with_name("blocked.json"), turso=turso)
 geo = GeoLookup(enabled=settings.geo_lookup_enabled)
+analytics_routes.configure(settings, turso, geo)
 
 
 @asynccontextmanager
@@ -101,6 +109,8 @@ app.add_middleware(
     allow_headers=["*"],
     expose_headers=["X-Model-Used", "X-Export-Format", "Content-Disposition"],
 )
+
+app.include_router(analytics_routes.router)
 
 
 # --------------------------------------------------------------------------

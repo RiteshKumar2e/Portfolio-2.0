@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Privacy · Ritesh Kumar</title>
+<meta name="description" content="How riteshkr.info counts visits: anonymous, first-party analytics with no ads and no cookies." />
+<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg: #04060d; --surface: #0c1222; --line: rgba(160,180,230,.12); --fg: #e9edf5; --muted: #8f9ab2; --warm: #f2a65a; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: #c9d1e3; font: 400 16px/1.65 "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 720px; margin: 0 auto; padding: 56px max(20px, env(safe-area-inset-left)) 96px; }
+  a { color: var(--fg); text-underline-offset: 3px; }
+  .eyebrow { font: 500 12px/1 "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--warm); }
+  h1, h2 { font-family: "Bricolage Grotesque", "Inter", sans-serif; color: var(--fg); letter-spacing: -.02em; line-height: 1.1; }
+  h1 { font-size: clamp(34px, 5vw, 48px); margin: 14px 0 12px; }
+  h2 { font-size: 20px; margin: 40px 0 10px; }
+  p, li { margin: 0 0 12px; }
+  ul { padding-left: 20px; }
+  .lead { font-size: 18px; color: var(--muted); }
+  .box { margin-top: 36px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  button { font: 500 14px "Inter", sans-serif; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid rgba(160,180,230,.25); background: transparent; color: var(--fg); cursor: pointer; }
+  button:hover { border-color: var(--warm); color: var(--warm); }
+  .status { color: var(--muted); font-size: 14px; margin-top: 10px; }
+  .back { display: inline-block; margin-bottom: 28px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">← Back to the portfolio</a>
+  <span class="eyebrow">Privacy notice</span>
+  <h1>How this site counts visits</h1>
+  <p class="lead">I keep simple, anonymous statistics so I know which work people find useful. There are no ads, no cookies and no third-party trackers.</p>
+
+  <h2>What is recorded</h2>
+  <ul>
+    <li>A random visitor id and a session id, stored in your browser's local storage. They tell a first visit from a return visit. They do not identify you.</li>
+    <li>Approximate location (city, region, country), taken from your IP address by the hosting provider. <strong>The IP address itself is not stored.</strong></li>
+    <li>Browser and version, operating system, device type (desktop, mobile or tablet), screen size, browser language and time zone.</li>
+    <li>Where you came from (for example Google, LinkedIn, GitHub or a direct visit), the sections of the page you viewed, and how long the tab was open and visible.</li>
+    <li>Clicks on the résumé, on project links and other outbound links, and use of the contact desk. When you use “Ask AI”, the analytics records only that a question was asked, not what it said.</li>
+  </ul>
+
+  <h2>What is never recorded</h2>
+  <ul>
+    <li>Anything you type, form contents, passwords, or the query part of a web address.</li>
+    <li>Your name, email or exact address. The analytics never tries to work out who you are.</li>
+  </ul>
+
+  <h2>Ask AI</h2>
+  <p>The “Ask AI” assistant is separate. Before your first question it asks for your name, email and LinkedIn. Those details and your questions are saved so I can reply to you. You decide whether to use it.</p>
+
+  <h2>Who can see it, and for how long</h2>
+  <p>Only I can see the data, in a private dashboard that needs a password. I also get email notifications about visits, with the same approximate details. The data is kept in a private database and deleted automatically after about 13 months.</p>
+
+  <h2>Your choices</h2>
+  <p>If your browser sends <em>Do Not Track</em> or <em>Global Privacy Control</em>, nothing is recorded. You can also turn the analytics off for this browser:</p>
+  <div class="box">
+    <button type="button" id="toggle"></button>
+    <p class="status" id="status" role="status"></p>
+  </div>
+  <p style="margin-top:28px">Questions or a deletion request: <a href="mailto:riteshkumar90359@gmail.com">riteshkumar90359@gmail.com</a>. If you send your visitor id (shown above, when one exists), I will delete everything linked to it.</p>
+</main>
+<script>
+(function () {
+  var KEY = 'ai-portfolio-analytics-v1';
+  var button = document.getElementById('toggle'), status = document.getElementById('status');
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function render() {
+    var off = read(KEY) === 'denied';
+    var gpc = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
+    button.textContent = off ? 'Turn analytics back on' : 'Turn analytics off for this browser';
+    var id = read('ai-portfolio-visitor-v1');
+    status.textContent = (gpc ? 'Your browser asks not to be tracked, so nothing is recorded. ' : off ? 'Analytics is off in this browser. ' : 'Analytics is on in this browser. ') +
+      (id ? 'Your visitor id: ' + id : '');
+  }
+  button.addEventListener('click', function () {
+    try {
+      if (read(KEY) === 'denied') localStorage.removeItem(KEY); else localStorage.setItem(KEY, 'denied');
+    } catch (e) { /* storage blocked: nothing is stored anyway */ }
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

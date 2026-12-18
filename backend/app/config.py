@@ -154,6 +154,47 @@ class Settings:
         # Sends visitor IPs to ip-api.com to fill the City/Country columns.
         self.geo_lookup_enabled: bool = _flag("GEO_LOOKUP_ENABLED", default=False)
 
+        # -- Digital footprint: visitor analytics (Turso only) ----------------
+        self.analytics_enabled: bool = _flag("ANALYTICS_ENABLED", default=True)
+        # Raw rows older than this are purged by the daily job. 0 = keep forever.
+        self.analytics_retention_days: int = int(os.getenv("ANALYTICS_RETENTION_DAYS", "395"))
+        # A session counts as live while heartbeats keep arriving within this window.
+        self.analytics_live_window_seconds: int = int(
+            os.getenv("ANALYTICS_LIVE_WINDOW_SECONDS", "75")
+        )
+        # Per-IP ceiling on tracking requests (the IP itself is never stored).
+        self.analytics_rate_limit: int = int(os.getenv("ANALYTICS_RATE_LIMIT", "120"))
+        # Which visitor alerts are emailed: any of new, returning, resume.
+        self.analytics_alerts: list[str] = _csv(
+            os.getenv("ANALYTICS_ALERTS", "new,returning,resume")
+        )
+        # Anti-spam ceiling: alerts beyond this many per hour are logged, not sent.
+        self.analytics_alert_max_per_hour: int = int(
+            os.getenv("ANALYTICS_ALERT_MAX_PER_HOUR", "12")
+        )
+        # How long a dashboard sign-in lasts before the token must be re-entered.
+        self.admin_session_hours: float = float(os.getenv("ADMIN_SESSION_HOURS", "8"))
+        # Vercel Cron sends `Authorization: Bearer $CRON_SECRET` to the daily job.
+        self.cron_secret: str = os.getenv("CRON_SECRET", "").strip()
+        # Where links in the emails point (the private dashboard).
+        self.dashboard_url: str = os.getenv(
+            "ANALYTICS_DASHBOARD_URL", "https://riteshkr.info/analytics.html"
+        ).strip()
+
+        # -- SMTP (visitor alerts + daily summary). Never sent to any client. --
+        self.smtp_host: str = os.getenv("SMTP_HOST", "").strip()
+        self.smtp_port: int = int(os.getenv("SMTP_PORT", "587") or 587)
+        self.smtp_username: str = os.getenv("SMTP_USERNAME", "").strip()
+        self.smtp_password: str = os.getenv("SMTP_PASSWORD", "")
+        self.smtp_from_email: str = os.getenv("SMTP_FROM_EMAIL", "").strip()
+        self.visitor_alert_email: str = os.getenv("VISITOR_ALERT_EMAIL", "").strip()
+        self.smtp_use_tls: bool = _flag("SMTP_USE_TLS", default=True)
+        self.smtp_timeout: float = float(os.getenv("SMTP_TIMEOUT_SECONDS", "20"))
+
+    @property
+    def smtp_configured(self) -> bool:
+        return bool(self.smtp_host and self.smtp_from_email and self.visitor_alert_email)
+
     @property
     def chain(self) -> list[ModelRef]:
         """The full fallback chain: every Groq model, then every Gemini one.
