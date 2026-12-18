@@ -5,13 +5,12 @@
  * stream and hand each token to a callback so the UI can type it out live.
  */
 
-// The deployed backend is the default for every environment — local dev at
-// localhost:3000 and production at riteshkr.info both talk to the Vercel backend, so no
-// local Python process is needed. Override with VITE_AI_API_URL to point at a
-// backend running on your own machine.
-const API_BASE = (
-    import.meta.env.VITE_AI_API_URL || 'https://portfolio-20-backend-ten.vercel.app'
-).replace(/\/$/, '');
+// Production builds always talk to the deployed Vercel backend. VITE_AI_API_URL
+// is honoured only in `npm run dev`, to point at a backend on your own machine:
+// a stale value left in the hosting dashboard once sent the live site to a dead
+// Render backend (CORS errors on /api/health and /api/chat).
+const DEPLOYED_API = 'https://portfolio-20-backend-ten.vercel.app';
+const API_BASE = ((import.meta.env.DEV && import.meta.env.VITE_AI_API_URL) || DEPLOYED_API).replace(/\/$/, '');
 
 export const AI_API_BASE = API_BASE;
 
