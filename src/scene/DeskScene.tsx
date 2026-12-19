@@ -899,6 +899,14 @@ export function LoadingVeil() {
     };
   }, []);
   const done = (progress >= 100 && signed) || timedOut;
+  // tell the page the desk is visible, once (the hero copy waits for this)
+  useEffect(() => {
+    if (!done) return;
+    const w = window as Window & { __veilDone?: boolean };
+    if (w.__veilDone) return;
+    w.__veilDone = true;
+    window.dispatchEvent(new Event("veil:done"));
+  }, [done]);
   return (
     <div className={`veil ${done ? "veil--done" : ""}`} aria-hidden={done}>
       <img src={sig.white} alt={profile.name} className="veil__sig sig-write sig-write--slow" />

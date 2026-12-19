@@ -105,6 +105,8 @@ export const metrics = [
 
 export type CaseStudy = {
   id: string;
+  /** Short name for the case film playlist. */
+  short: string;
   tag: string;
   title: string;
   summary: string;
@@ -118,6 +120,7 @@ export type CaseStudy = {
 export const caseStudies: CaseStudy[] = [
   {
     id: "quickfix",
+    short: "QuickFix AI",
     tag: "AI systems · Backend",
     title: "Complaints answered from policy, not guesses.",
     summary: "QuickFix: parallel AI agents triage each complaint and draft a reply grounded in the real policy.",
@@ -144,6 +147,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: "community-ai",
+    short: "Community AI",
     tag: "Full-stack · Applied AI",
     title: "Government help that people can actually find.",
     summary: "Community AI: a live platform where people find schemes, courses and jobs, with an assistant in 5 Indian languages.",
@@ -170,6 +174,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: "steel",
+    short: "SteelSense research",
     tag: "ML research · Computer vision",
     title: "Spotting steel defects with 99.67% accuracy.",
     summary: "Three original steel-defect classifiers at NIT Jamshedpur; first-author paper accepted in Discover Computing (Springer Nature, SCIE-indexed).",

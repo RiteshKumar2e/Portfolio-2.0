@@ -1,8 +1,8 @@
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { caseStudies, copy, metrics, moreRepos, profile, projects, resumes, type CaseStudy, type ResumeKind } from "./data";
+import { copy, metrics, moreRepos, profile, projects, resumes, type ResumeKind } from "./data";
 import { city, githubHandle, linkedinHandle, resumeFileFor } from "./derived";
 import { sig } from "./signature";
 import Roadmap from "./components/Roadmap";
@@ -12,6 +12,8 @@ import ResumeBook from "./components/ResumeBook";
 import AskAI from "./components/AskAI";
 import Achievements from "./components/Achievements";
 import SkillsExplorer from "./components/SkillsExplorer";
+import AmbientGradient from "./components/AmbientGradient";
+import CaseFilm from "./components/CaseFilm";
 import DeskScene, { LoadingVeil, setScreenResume } from "./scene/DeskScene";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -47,65 +49,6 @@ function ScrollHeading({ text, as: Tag = "h2" }: { text: string; as?: "h2" | "h3
         </span>
       ))}
     </Tag>
-  );
-}
-
-function Pipeline({ steps }: { steps: CaseStudy["diagram"] }) {
-  return (
-    <div className="pipe" aria-label={"Flow: " + steps.map((s) => s.label).join(" to ")}>
-      {steps.map((s, i) => (
-        <div className="pipe__step" key={s.label}>
-          <span className={`pipe__node pipe__node--${s.kind}`}>{s.label}</span>
-          {i < steps.length - 1 && (
-            <span className="pipe__link" aria-hidden="true">
-              <i style={{ animationDelay: `${i * 0.35}s` }} />
-            </span>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function CaseCard({ c, index }: { c: CaseStudy; index: number }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <article className="case" style={{ ["--i" as string]: index }}>
-      <div className="case__meta">
-        <span className="eyebrow">{String(index + 1).padStart(2, "0")} · {c.tag}</span>
-        <h3>{c.title}</h3>
-        <p className="case__summary">{c.summary}</p>
-      </div>
-      <Pipeline steps={c.diagram} />
-      <div className="case__results">
-        {c.result.map((r) => (
-          <div key={r.label}>
-            <strong className="roll">{r.value}</strong>
-            <span>{r.label}</span>
-          </div>
-        ))}
-      </div>
-      <div className="chips">
-        {c.stack.map((s) => (
-          <span className="chip" key={s}>{s}</span>
-        ))}
-      </div>
-      <button className="case__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? "Hide the details" : "How I did it"} <span aria-hidden="true">{open ? "−" : "+"}</span>
-      </button>
-      {open && (
-        <div className="case__detail">
-          <h4>The problem</h4>
-          <p>{c.problem}</p>
-          <h4>What I did</h4>
-          <ul>
-            {c.approach.map((a) => (
-              <li key={a}>{a}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </article>
   );
 }
 
@@ -147,6 +90,22 @@ function rollIn(el: HTMLElement) {
   });
 }
 
+/** Words of a heading, each in its own mask so it can rise into view. */
+function MaskedWords({ text }: { text: string }) {
+  return (
+    <span className="hero__line">
+      {text.split(" ").map((w, i, all) => (
+        <Fragment key={i}>
+          <span className="hero__mask">
+            <span className="hero__word">{w}</span>
+          </span>
+          {i < all.length - 1 && " "}
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
 const NAV = [
   { id: "home", label: "Home" },
   { id: "work", label: "Work" },
@@ -161,6 +120,7 @@ export default function App() {
   const progress = useRef(0);
   const lockAt = useRef<number | null>(null); // scroll lock point while the computer is off
   const heroRef = useRef<HTMLElement>(null);
+  const heroCopyRef = useRef<HTMLDivElement>(null);
   const [sceneOn, setSceneOn] = useState(true);
   const [active, setActive] = useState("home");
   const [lampOn, setLampOn] = useState(true);
@@ -253,6 +213,27 @@ export default function App() {
     return () => window.removeEventListener("pointermove", move);
   }, []);
 
+  // hero entrance: plays once, when the loading veil lifts. It animates the copy's
+  // children only; the copy box itself is driven by the scroll (--hero-p).
+  useLayoutEffect(() => {
+    const root = heroCopyRef.current;
+    if (!root || reduced) return;
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+      tl.from(".status", { y: 14, opacity: 0, duration: 0.6 })
+        .from(".hero__word", { yPercent: 115, duration: 0.95, stagger: 0.07 }, "-=0.3")
+        .from(".hero__sub", { y: 18, opacity: 0, duration: 0.8 }, "-=0.6")
+        .from(".hero__intro", { y: 16, opacity: 0, duration: 0.7 }, "-=0.55")
+        .from(".hero__cta > *", { y: 14, opacity: 0, duration: 0.55, stagger: 0.07 }, "-=0.5")
+        .from(".stackline li", { x: -10, opacity: 0, duration: 0.45, stagger: 0.04 }, "-=0.4");
+      const play = () => tl.play();
+      if ((window as Window & { __veilDone?: boolean }).__veilDone) play();
+      else window.addEventListener("veil:done", play, { once: true });
+      return () => window.removeEventListener("veil:done", play);
+    }, root);
+    return () => ctx.revert();
+  }, [reduced]);
+
   // smooth scroll + every scroll-driven animation on the page
   useEffect(() => {
     const lenis = reduced ? null : new Lenis({ lerp: 0.085 });
@@ -307,37 +288,8 @@ export default function App() {
         y: 0, opacity: 1, stagger: 0.12, ease: "none",
         scrollTrigger: { trigger: ".metrics", start: "top 95%", end: "top 55%", scrub: 0.6 },
       });
-      gsap.utils.toArray<HTMLElement>(".metric strong, .roll").forEach((el) => {
+      gsap.utils.toArray<HTMLElement>(".metric strong").forEach((el) => {
         ScrollTrigger.create({ trigger: el, start: "top 85%", once: true, onEnter: () => rollIn(el) });
-      });
-
-      // case studies: cards stack like papers; the pipeline lights up step by step
-      const cards = gsap.utils.toArray<HTMLElement>(".case");
-      cards.forEach((card, i) => {
-        const nodes = card.querySelectorAll<HTMLElement>(".pipe__node");
-        const links = card.querySelectorAll<HTMLElement>(".pipe__link");
-        ScrollTrigger.create({
-          trigger: card,
-          start: "top 80%",
-          end: "top 25%",
-          scrub: true,
-          onUpdate: (self) => {
-            const lit = self.progress * nodes.length;
-            nodes.forEach((n, k) => n.classList.toggle("is-lit", k < lit));
-            links.forEach((l, k) => l.classList.toggle("is-lit", k + 1 < lit));
-          },
-        });
-        gsap.fromTo(card, { y: 120, rotateX: 12 }, {
-          y: 0, rotateX: 0, ease: "none",
-          scrollTrigger: { trigger: card, start: "top 100%", end: "top 45%", scrub: 0.8 },
-        });
-        const nextCard = cards[i + 1];
-        if (nextCard && !compact) {
-          gsap.to(card, {
-            scale: 0.92, filter: "brightness(0.45) blur(1px)", ease: "none",
-            scrollTrigger: { trigger: nextCard, start: "top 85%", end: "top 15%", scrub: true },
-          });
-        }
       });
 
       // projects: pinned horizontal gallery on desktop
@@ -515,13 +467,13 @@ export default function App() {
                 <button className="btn btn--sm" onClick={() => setGameActive(false)}>Exit ✕</button>
               </div>
             )}
-            <div className="hero__copy">
+            <div className="hero__copy" ref={heroCopyRef}>
               <p className="status">
                 <span className="pulse" /> {copy.status}<span className="hide-xs"> · {profile.location}</span> · {time} {profile.timezoneLabel}
               </p>
               <h1>
-                Hi, I'm {profile.first}.
-                <span>{copy.headline}</span>
+                <MaskedWords text={`Hi, I'm ${profile.first}.`} />
+                <span className="hero__sub">{copy.headline}</span>
               </h1>
               <p className="hero__intro">{profile.intro}</p>
               <div className="hero__cta">
@@ -558,11 +510,7 @@ export default function App() {
             <ScrollHeading text={copy.work.heading} />
             <p className="fade-up">{copy.work.intro}</p>
           </div>
-          <div className="cases">
-            {caseStudies.map((c, i) => (
-              <CaseCard c={c} index={i} key={c.id} />
-            ))}
-          </div>
+          <CaseFilm reduced={reduced} />
         </section>
 
         <AskAI />
@@ -619,6 +567,7 @@ export default function App() {
         <Achievements />
 
         <section id="contact" className="section contact">
+          <AmbientGradient reduced={reduced} />
           <div className="contact__copy">
             <span className="eyebrow">About & contact</span>
             <h2 className="fade-up">

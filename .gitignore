@@ -41,3 +41,6 @@ backend/data/chat_log.jsonl
 
 .vercel
 my-files
+
+# local preview videos (not part of the site)
+/work-section-3d.mp4
