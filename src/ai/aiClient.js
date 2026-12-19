@@ -25,13 +25,22 @@ class ApiError extends Error {
 async function readError(response) {
     try {
         const body = await response.json();
+        // 422 is the server's input validation; its raw text is not for visitors
+        if (response.status === 422) return 'Please keep your question between 1 and 1,000 characters.';
         if (typeof body.detail === 'string') return body.detail;
-        if (Array.isArray(body.detail)) return body.detail[0]?.msg || 'Invalid request.';
+        if (Array.isArray(body.detail)) return 'Please check your question and try again.';
     } catch {
         /* fall through to the generic message */
     }
+    if (response.status === 429) return 'Too many questions at once. Please wait a minute and try again.';
+    if (response.status >= 500) return 'The AI service is having trouble right now. Please try again shortly.';
     return `Request failed (${response.status}).`;
 }
+
+/** No bytes at all for this long while an answer streams: treat it as stalled.
+ *  (The server gives up on its models after ~45 s, so this only trips on a
+ *  connection that died silently.) */
+const STALL_MS = 60_000;
 
 /**
  * Stream an answer.
@@ -56,26 +65,50 @@ export async function streamChat({
     onDone,
     signal,
 }) {
-    const response = await fetch(`${API_BASE}/api/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            message,
-            history,
-            language,
-            visitor,
-        }),
-        signal,
-    });
+    // Our own controller, so a silent stall can end the request too; the
+    // caller's signal (the Stop button) still aborts it as before.
+    const controller = new AbortController();
+    const onAbort = () => controller.abort();
+    signal?.addEventListener('abort', onAbort);
+    let stalled = false;
+    let timer = 0;
+    const arm = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            stalled = true;
+            controller.abort();
+        }, STALL_MS);
+    };
 
-    if (!response.ok) {
-        throw new ApiError(await readError(response), response.status);
-    }
-    if (!response.body) {
-        throw new ApiError('Streaming is not supported by this browser.', 0);
-    }
+    try {
+        arm();
+        let response;
+        try {
+            response = await fetch(`${API_BASE}/api/chat`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message, history, language, visitor }),
+                signal: controller.signal,
+            });
+        } catch (err) {
+            if (stalled) throw new ApiError('The AI took too long to respond. Please try again.', 504);
+            throw err;
+        }
 
-    const reader = response.body.getReader();
+        if (!response.ok) {
+            throw new ApiError(await readError(response), response.status);
+        }
+        if (!response.body) {
+            throw new ApiError('Streaming is not supported by this browser.', 0);
+        }
+        await readStream(response.body.getReader(), { onToken, onDone, arm, isStalled: () => stalled });
+    } finally {
+        clearTimeout(timer);
+        signal?.removeEventListener('abort', onAbort);
+    }
+}
+
+async function readStream(reader, { onToken, onDone, arm, isStalled }) {
     const decoder = new TextDecoder();
     let buffer = '';
     let streamError = null;
@@ -83,8 +116,16 @@ export async function streamChat({
     // SSE frames are separated by a blank line; a frame may arrive split across
     // network chunks, so we only consume complete frames from the buffer.
     while (true) {
-        const { done, value } = await reader.read();
+        let chunk;
+        try {
+            chunk = await reader.read();
+        } catch (err) {
+            if (isStalled()) throw new ApiError('The answer stopped arriving. Please try again.', 504);
+            throw err;
+        }
+        const { done, value } = chunk;
         if (done) break;
+        arm();
 
         buffer += decoder.decode(value, { stream: true });
         const frames = buffer.split('\n\n');

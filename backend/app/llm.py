@@ -286,12 +286,17 @@ class LLMRouter:
         messages: list[dict],
         on_model_selected: Callable[[str], None] | None = None,
         compact_messages: list[dict] | None = None,
+        deadline: float | None = None,
     ) -> AsyncIterator[str]:
         """Yield response text chunk by chunk, failing over between models.
 
         Failover only happens before the first token is emitted. Once the
         visitor is reading an answer, switching models would restart it
         mid-sentence, so a mid-stream failure is surfaced instead.
+
+        `deadline` (a time.monotonic() value) stops the search for a working
+        model: no new model is tried once it has passed, so the visitor gets a
+        clear "busy" message instead of waiting while every model times out.
         """
         if not self._refs:
             raise LLMError(
@@ -304,6 +309,11 @@ class LLMRouter:
         index = 0
 
         while index < len(candidates):
+            if deadline is not None and index > 0 and time.monotonic() > deadline:
+                raise LLMError(
+                    "The AI is very busy right now and did not answer in time. Please try again in a minute.",
+                    503,
+                )
             model = candidates[index]
             ref = self._by_label[model]
             sent_compact = bool(compact_messages) and self._health.needs_compact(model)

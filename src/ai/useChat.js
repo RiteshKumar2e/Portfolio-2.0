@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { streamChat } from './aiClient';
 import { visitorContext } from './visitor';
+import { replayHistory } from './history.js';
 
 const STORAGE_KEY = 'ritesh-ai-chats';
 // Set when the backend returns 403 for an abusive message. Kept in storage
@@ -23,7 +24,6 @@ if (typeof localStorage !== 'undefined') {
 }
 const MAX_CONVERSATIONS = 20;
 const MAX_STORED_MESSAGES = 40;
-
 const newId = () =>
     typeof crypto !== 'undefined' && crypto.randomUUID
         ? crypto.randomUUID()
@@ -161,9 +161,7 @@ export function useChat({ language = 'auto', onServerMeta } = {}) {
             const conversationId = stateRef.current.activeId;
             const current =
                 stateRef.current.conversations.find((c) => c.id === conversationId)?.messages ?? [];
-            const historyPayload = current
-                .filter((m) => !m.failed && m.content.trim())
-                .map((m) => ({ role: m.role, content: m.content }));
+            const historyPayload = replayHistory(current);
 
             const assistantId = newId();
             updateConversation(conversationId, (prev) => [
@@ -185,7 +183,7 @@ export function useChat({ language = 'auto', onServerMeta } = {}) {
                     // backend files this alongside the question.
                     visitor: visitorContext({
                         conversationId,
-                        turn: historyPayload.filter((m) => m.role === 'user').length + 1,
+                        turn: current.filter((m) => m.role === 'user' && !m.failed).length + 1,
                     }),
                     signal: controller.signal,
                     onToken: (chunk) => {
@@ -245,8 +243,8 @@ export function useChat({ language = 'auto', onServerMeta } = {}) {
                     );
                 } else {
                     const detail =
-                        err.message === 'Failed to fetch'
-                            ? 'Could not reach the AI backend. It may be starting up (free hosting sleeps after inactivity) — try again in a few seconds.'
+                        err.message === 'Failed to fetch' || err.name === 'TypeError'
+                            ? 'Could not reach the AI service. Check your connection and try again.'
                             : err.message;
                     setError(detail);
                     updateConversation(conversationId, (prev) =>

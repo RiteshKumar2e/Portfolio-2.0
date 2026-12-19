@@ -37,6 +37,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
+from .ai_guard import UsageLimiter
 from .analytics import routes as analytics_routes
 from .chat_log import XLSX_AVAILABLE, ChatLogStore, parse_user_agent
 from .config import Settings, get_settings
@@ -68,6 +69,7 @@ chat_log = ChatLogStore(
 )
 strikes = StrikeStore(settings.chat_log_path.with_name("blocked.json"), turso=turso)
 geo = GeoLookup(enabled=settings.geo_lookup_enabled)
+usage = UsageLimiter(turso, settings, salt=settings.admin_token)
 analytics_routes.configure(settings, turso, geo)
 
 
@@ -309,7 +311,7 @@ async def profile() -> dict:
 async def suggestions() -> dict:
     return {
         "general": [
-            "Tell me about this candidate.",
+            f"Tell me about {store.name.split()[0]}.",
             "Walk me through his strongest project.",
             "What's his experience with FastAPI and backend work?",
             "How much real ML experience does he have?",
@@ -341,10 +343,40 @@ def _build_messages(payload: ChatRequest, facts: str) -> list[dict]:
 
     # Conversation memory: replay the recent turns so follow-ups like
     # "which one was the hardest?" resolve against what was already discussed.
-    history = payload.history[-settings.max_history_messages :]
-    messages.extend({"role": m.role, "content": m.content} for m in history)
+    messages.extend(trim_history(payload))
     messages.append({"role": "user", "content": payload.message})
     return messages
+
+
+# A real answer is capped by LLM_MAX_TOKENS (~4-5k characters); anything longer
+# replayed as an "assistant" turn did not come from this service.
+MAX_REPLAYED_ANSWER_CHARS = 6000
+
+
+def trim_history(payload: ChatRequest) -> list[dict]:
+    """The replayed conversation, newest turns kept, within a character budget.
+
+    The browser sends its whole thread; the model only needs the recent part.
+    Each turn is cut to a sensible size and the oldest turns are dropped once
+    MAX_HISTORY_CHARS is used, so a long chat keeps working while a crafted
+    request cannot push an oversized prompt through.
+    """
+    budget = settings.max_history_chars
+    kept: list[dict] = []
+    for m in reversed(payload.history[-settings.max_history_messages :]):
+        limit = settings.max_question_chars if m.role == "user" else MAX_REPLAYED_ANSWER_CHARS
+        text = m.content.strip()[:limit]
+        if not text:
+            continue
+        if len(text) > budget:
+            break
+        budget -= len(text)
+        kept.append({"role": m.role, "content": text})
+    kept.reverse()
+    # a replay must open with the visitor's turn, never with an answer
+    while kept and kept[0]["role"] != "user":
+        kept.pop(0)
+    return kept
 
 
 def _sse(event: str, data: dict) -> str:
@@ -362,6 +394,13 @@ async def chat(payload: ChatRequest, request: Request) -> StreamingResponse:
 
     if strikes.is_blocked(visitor_id, ip):
         raise HTTPException(status_code=403, detail=BLOCKED_MESSAGE)
+
+    # Shared limits (Turso), counted by every serverless instance alike.
+    verdict = await run_in_threadpool(usage.check, visitor_id, ip)
+    if not verdict.allowed:
+        raise HTTPException(
+            status_code=429, detail=verdict.message, headers={"Retry-After": str(verdict.retry_after)}
+        )
 
     term = find_abuse(payload.message)
     if term:
@@ -408,6 +447,7 @@ async def chat(payload: ChatRequest, request: Request) -> StreamingResponse:
                 messages,
                 on_model_selected=lambda name: selected.update(model=name),
                 compact_messages=compact_messages,
+                deadline=started + settings.chat_deadline_seconds,
             ):
                 got_content = True
                 answer.append(chunk)

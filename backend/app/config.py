@@ -100,7 +100,13 @@ class Settings:
 
         self.temperature: float = float(os.getenv("LLM_TEMPERATURE", "0.3"))
         self.max_tokens: int = int(os.getenv("LLM_MAX_TOKENS", "1024"))
-        self.request_timeout: float = float(os.getenv("LLM_TIMEOUT_SECONDS", "60"))
+        # Longest wait for any single read from a model (connect is 10 s). A model
+        # that stays silent this long is treated as down and the next one is tried.
+        self.request_timeout: float = float(os.getenv("LLM_TIMEOUT_SECONDS", "30"))
+        # Total time the router may spend trying models before the first word of
+        # an answer. After that the visitor gets a clear "busy" error instead of
+        # an open-ended wait while every model in the chain times out in turn.
+        self.chat_deadline_seconds: float = float(os.getenv("CHAT_DEADLINE_SECONDS", "45"))
 
         # How long a model sits out after failing, before it is tried again.
         self.cooldown_rate_limited: float = float(os.getenv("COOLDOWN_RATE_LIMITED", "60"))
@@ -113,6 +119,17 @@ class Settings:
 
         # Conversation memory: how many prior messages the client may replay to us.
         self.max_history_messages: int = int(os.getenv("MAX_HISTORY_MESSAGES", "20"))
+        # ...and how much text that replay may carry in total. Older turns are
+        # dropped first, so a long conversation keeps working but cannot be used
+        # to push a huge prompt (and token bill) through the chat.
+        self.max_history_chars: int = int(os.getenv("MAX_HISTORY_CHARS", "12000"))
+
+        # Shared usage limits, kept in Turso so every serverless instance counts
+        # the same requests. A visitor is their anonymous browser id (or, without
+        # one, their network address). The total protects the free model quotas.
+        self.ai_limit_per_minute: int = int(os.getenv("AI_LIMIT_PER_MINUTE", "12"))
+        self.ai_limit_per_visitor_day: int = int(os.getenv("AI_LIMIT_PER_VISITOR_DAY", "80"))
+        self.ai_limit_total_day: int = int(os.getenv("AI_LIMIT_TOTAL_DAY", "2000"))
         self.max_question_chars: int = int(os.getenv("MAX_QUESTION_CHARS", "2000"))
         self.max_jd_chars: int = int(os.getenv("MAX_JD_CHARS", "12000"))
 
