@@ -681,6 +681,8 @@ html.no-scroll, html.no-scroll body { overflow: hidden; }
 .ask__form select, .ask__form input, .ask__field input { font: inherit; font-size: 14px; color: var(--fg); background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; outline: none; }
 .ask__form select { flex: none; cursor: pointer; } .ask__form select option { background: var(--surface); }
 .ask__form input { flex: 1; min-width: 0; }
+.ask__count { align-self: center; flex: none; font: 500 12px var(--font-mono); color: var(--muted); }
+.ask__who a { color: var(--warm); }
 .ask__form input:focus, .ask__field input:focus, .ask__form select:focus { border-color: var(--warm); }
 .ask__form .btn { flex: none; }
 .ask__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 0 16px 12px; min-height: 12px; font: 500 11.5px var(--font-mono); color: var(--muted); }

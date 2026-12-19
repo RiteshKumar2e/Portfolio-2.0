@@ -8,8 +8,10 @@ import { profile } from "../data";
 /* "Ask my AI": a chat window on the page, backed by the FastAPI service in
    backend/. Answers come only from backend/data/profile.json. */
 
+const MAX_QUESTION = 1000;
+
 const STARTERS = [
-  "Tell me about this candidate.",
+  `Tell me about ${profile.first}.`,
   "Walk me through his strongest project.",
   "How much real ML experience does he have?",
   "What has he shipped to production?",
@@ -62,6 +64,18 @@ export default function AskAI() {
     };
   }, [applyReset]);
 
+  // while unreachable, look again every 30 s (visible tab only) so the status recovers by itself
+  useEffect(() => {
+    if (health !== "offline") return;
+    const id = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      checkHealth()
+        .then((d: { llm_configured?: boolean }) => setHealth(d.llm_configured ? "online" : "unconfigured"))
+        .catch(() => {});
+    }, 30_000);
+    return () => clearInterval(id);
+  }, [health]);
+
   // keep the newest message in view, inside the chat window only
   useEffect(() => {
     const el = logRef.current;
@@ -92,9 +106,9 @@ export default function AskAI() {
   };
 
   const status = {
-    checking: "Waking up…",
+    checking: "Connecting…",
     online: "Online",
-    offline: "Asleep: first reply may take ~30s",
+    offline: "Unreachable · retrying",
     unconfigured: "Offline",
   }[health];
 
@@ -106,8 +120,8 @@ export default function AskAI() {
           Ask me <em>anything</em>.
         </h2>
         <p className="fade-up">
-          A recruiter-facing assistant that answers questions about my work, projects and experience. It only uses facts from my
-          résumé, and says so when it doesn't know.
+          A recruiter-facing assistant that answers questions about my work, projects and experience. It only uses the facts I've
+          written down about myself, and says so when it doesn't know.
         </p>
         <div className="ask__starters fade-up">
           {STARTERS.map((s) => (
@@ -129,7 +143,7 @@ export default function AskAI() {
           {messages.length === 0 && (
             <div className="ask__empty">
               <p>👋 Hi, I'm {profile.first}'s AI representative.</p>
-              <p>Ask about his projects, research, internships or tech stack. Pick a question on the left or type your own.</p>
+              <p>Ask about his projects, research, internships or tech stack. Pick a suggested question or type your own.</p>
             </div>
           )}
           {messages.map((m) => (
@@ -168,9 +182,13 @@ export default function AskAI() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about projects, skills, experience…"
-              maxLength={1000}
+              maxLength={MAX_QUESTION}
               aria-label="Your question"
+              aria-describedby={input.length > MAX_QUESTION - 150 ? "ask-count" : undefined}
             />
+            {input.length > MAX_QUESTION - 150 && (
+              <span id="ask-count" className="ask__count" aria-live="polite">{MAX_QUESTION - input.length} left</span>
+            )}
             {chat.isStreaming ? (
               <button type="button" className="btn btn--sm btn--ghost" onClick={chat.stop}>Stop</button>
             ) : (
@@ -223,7 +241,10 @@ function WhoForm({ initial, onSave, onCancel }: { initial: Identity; onSave: (i:
   );
   return (
     <form className="ask__who" onSubmit={submit}>
-      <p>Before the first answer: who's asking? Asked once, remembered in this browser.</p>
+      <p>
+        Before the first answer: who's asking? Asked once, remembered in this browser.{" "}
+        <a href="/privacy.html" target="_blank" rel="noopener">How this is used</a>
+      </p>
       <div className="ask__who-grid">
         {field("name", "Name", "text", "Your name")}
         {field("email", "Email", "email", "you@company.com")}
