@@ -14,6 +14,7 @@ import Achievements from "./components/Achievements";
 import SkillsExplorer from "./components/SkillsExplorer";
 import AmbientGradient from "./components/AmbientGradient";
 import CaseFilm from "./components/CaseFilm";
+import Announcement from "./components/Announcement";
 import DeskScene, { LoadingVeil, setScreenResume } from "./scene/DeskScene";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -626,6 +627,8 @@ export default function App() {
       )}
 
       <ResumeBook open={bookOpen} onClose={closeBook} bookId={bookId} />
+
+      <Announcement reduced={reduced} onOpen={go} />
     </div>
   );
 }

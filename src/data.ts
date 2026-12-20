@@ -402,3 +402,14 @@ export const leadership = [
   { role: "Organiser, Hack Horizon 2.0 (2026)", org: "National-level hackathon: 170+ teams, 750+ participants" },
   { role: "Organiser, Hack Horizon 1.0 (2025)", org: "University-level hackathon" },
 ];
+
+/** The latest news, shown once per browser as a small card after the page loads.
+ *  Change `id` when there is a new update, so returning visitors see it too. */
+export const announcement = {
+  id: "steelsense-accepted-2026-12",
+  label: "New update",
+  title: "First-author paper accepted",
+  text: "SteelSense: a BiLSTM-based feature prompt learning framework for steel surface defect classification, accepted in Discover Computing (Springer Nature, SCIE-indexed).",
+  cta: "See my research",
+  target: "achievements",
+};
