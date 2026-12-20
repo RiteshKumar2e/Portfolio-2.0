@@ -50,6 +50,7 @@ export const signature = {
 /** Headings and short sentences across the page. */
 export const copy = {
   status: "Open to work",
+  workMode: "Onsite, hybrid or remote · anywhere in India",
   headline: "I build AI models and the web platforms that ship them.",
   work: {
     heading: "Three problems I owned end to end.",

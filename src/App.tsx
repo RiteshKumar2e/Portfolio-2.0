@@ -469,7 +469,7 @@ export default function App() {
             )}
             <div className="hero__copy" ref={heroCopyRef}>
               <p className="status">
-                <span className="pulse" /> {copy.status}<span className="hide-xs"> · {profile.location}</span> · {time} {profile.timezoneLabel}
+                <span className="pulse" /> {copy.status} · Onsite / Hybrid / Remote<span className="hide-xs"> · {profile.location}</span>
               </p>
               <h1>
                 <MaskedWords text={`Hi, I'm ${profile.first}.`} />
@@ -580,6 +580,8 @@ export default function App() {
               <li><span>Email</span><a href={`mailto:${profile.links.email}`}>{profile.links.email}</a></li>
               <li><span>LinkedIn</span><a href={profile.links.linkedin} target="_blank" rel="noopener">{linkedinHandle}</a></li>
               <li><span>GitHub</span><a href={profile.links.github} target="_blank" rel="noopener">{githubHandle}</a></li>
+              <li><span>Based in</span>{profile.location}</li>
+              <li><span>Open to</span>{copy.workMode}</li>
             </ul>
           </div>
           <div className="desk-wrap">

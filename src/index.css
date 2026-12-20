@@ -82,7 +82,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
   display: grid; gap: 22px;
 }
 .status { display: inline-flex; align-items: center; gap: 10px; margin: 0; font: 500 12px var(--font-mono); color: #b8c2d8; letter-spacing: .04em;
-  background: rgba(10,16,32,.6); border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; width: fit-content; backdrop-filter: blur(10px); }
+  background: rgba(10,16,32,.6); border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; width: fit-content; max-width: 100%; white-space: nowrap; backdrop-filter: blur(10px); }
 .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 0 rgba(127,224,195,.6); animation: pulse 2.2s infinite; flex: none; }
 @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(127,224,195,0); } 100% { box-shadow: 0 0 0 0 rgba(127,224,195,0); } }
 .hero h1 { font-size: clamp(44px, 6vw, 84px); }
@@ -996,3 +996,6 @@ html.no-scroll, html.no-scroll body { overflow: hidden; }
   .cf-hud { padding: 16px 18px; }
   .cf-step { grid-template-columns: 30px 1fr 24px; padding: 12px 14px; gap: 10px; }
 }
+
+/* the status pill stays on one line: phones drop the location (it is in Contact) */
+@media (max-width: 520px) { .status .hide-xs { display: none; } }
