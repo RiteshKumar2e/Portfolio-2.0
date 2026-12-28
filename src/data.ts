@@ -390,6 +390,7 @@ export const achievements: { year: string; title: string; text: string; link: st
 /** Research papers. */
 export const publications = [
   { title: "SteelSense: A BiLSTM-Based Feature Prompt Learning Framework for Steel Surface Defect Classification with Auxiliary Localization", venue: "Discover Computing, Springer Nature (SCIE-indexed)", role: "First author", status: "Accepted for publication" },
+  { title: "Reliability-Weighted Morphological Evidence and Ontology-Graph Reasoning for Explainable Steel Surface Defect Inspection: A Controlled Evaluation", venue: "Int. J. of Advanced Manufacturing Technology, Springer Nature", role: "Co-author", status: "Under review" },
   { title: "SDF-YOLO: Residual Integration of Spatial Context into a Pretrained Detector for Steel Surface Defect Detection", venue: "SN Computer Science, Springer Nature", role: "Co-author", status: "Under review" },
   { title: "Risk-Controlled Selective Inspection for Steel Surface Defect Detection Across Multiple Datasets", venue: "IJCIS, Springer Nature", role: "Co-author", status: "Under review" },
   { title: "A Local Feature-Prompt Transformer Framework for Steel Surface Defect Classification & Localization using LLM-Based Steel Surface Defect Detection", venue: "MAI-2026, SVNIT Surat (Sep 2026)", role: "Co-author", status: "Presented" },
