@@ -18,5 +18,11 @@ export default defineConfig({
           .replaceAll('%SITE_URL%', esc(site.url.replace(/\/+$/, ''))),
     },
   ],
-  server: { port: 3000, open: true },
+  server: {
+    port: 3000,
+    open: true,
+    // The Python backend and its caches are not part of the frontend: watching
+    // them only costs file handles (and crashed the dev server on an unreadable .pyc).
+    watch: { ignored: ['**/backend/**', '**/__pycache__/**', '**/.venv/**'] },
+  },
 })
